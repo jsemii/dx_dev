@@ -2,11 +2,6 @@
 
 > 보호자가 식사·복약을 반복해서 확인하는 부담을 줄이도록, 행동을 감지해 안내하고 필요할 때 알려 주는 서비스
 
-<p align="center">
-  <img src="docs/images/10.png" width="230" alt="돌봄 메인 화면">
-  <img src="docs/images/12.png" width="230" alt="긴급 알림과 대응 이력">
-  <img src="docs/images/13.png" width="230" alt="데일리 안심 리포트">
-</p>
 
 | 기간 | 팀 | 결과 |
 |---|---|---|
@@ -17,6 +12,47 @@
 ※ 프론트 화면과 음성 모듈의 기반은 팀원이 만들었고, 그 위에 API 연동과 알림·재생 확인 기능을 구현했습니다.
 
 ---
+
+## 화면
+
+### 돌봄 관리
+
+<table>
+<tr>
+<td align="center" valign="top"><img src="docs/images/care-status.png" width="260" alt="돌봄 상태와 최근 돌봄"></td>
+<td align="center" valign="top"><img src="docs/images/care-devices.png" width="260" alt="가전 사용 현황과 맞춤 설정"></td>
+</tr>
+<tr>
+<td valign="top"><b>돌봄 상태와 최근 돌봄</b><br>지금 평소처럼 지내는지와, 어떤 안내를 했고 생활자가 어떻게 반응했는지를 시간순으로 보여 줍니다. 아래에서 일상 생활·식사와 복약·안정 돌봄을 설정합니다.</td>
+<td valign="top"><b>가전 사용 현황과 맞춤 설정</b><br>정수기 물 양, 냉장고 문 열림·닫힘, TV 시청 시간으로 생활을 확인합니다. 가족 목소리와 선호 콘텐츠를 등록해 안내에 활용합니다.</td>
+</tr>
+</table>
+
+### 긴급 알림
+
+<table>
+<tr>
+<td align="center" valign="top"><img src="docs/images/emergency.png" width="260" alt="확인이 필요한 상황과 대응 이력"></td>
+</tr>
+<tr>
+<td valign="top"><b>확인이 필요한 상황과 대응 이력</b><br>식사가 평소보다 늦어지면 보호자에게 확인을 요청합니다. 음성 안내, 상태 확인, 화면 안내, 앱 알림으로 이어지는 단계별 대응 시나리오의 예시 화면이며, 바로 전화할 수 있습니다.</td>
+</tr>
+</table>
+
+### 데일리 안심 리포트
+
+<table>
+<tr>
+<td align="center" valign="top"><img src="docs/images/report-summary.png" width="260" alt="하루 요약과 생활 흐름"></td>
+<td align="center" valign="top"><img src="docs/images/report-changes.png" width="260" alt="평소와 다른 점"></td>
+</tr>
+<tr>
+<td valign="top"><b>하루 요약과 생활 흐름</b><br>이동, 식사, 물 마시기 같은 기록을 시간순으로 정리하고 문장으로 요약합니다. 사실은 규칙으로 계산하고 LLM은 요약 문장만 작성합니다.</td>
+<td valign="top"><b>평소와 다른 점</b><br>최근 한 달 평균과 비교해 식사 시각, TV 시청, 외출, 물 섭취의 변화를 알려 주고, 가족에게 공유할 수 있습니다.</td>
+</tr>
+</table>
+
+※ 화면의 인물 정보와 생활 기록은 시연용 예시입니다.
 
 ## 구조
 
