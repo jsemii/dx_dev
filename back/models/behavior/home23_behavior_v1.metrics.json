@@ -1,0 +1,2036 @@
+{
+  "confidence_threshold": 0.37,
+  "dataset": "back/data/processed/home_23/behavior/behavior_windows.npz",
+  "model_version": "home23_behavior_v1",
+  "parameters": {
+    "class_weight": "balanced",
+    "n_estimators": 300,
+    "n_jobs": -1
+  },
+  "random_state": 230930,
+  "split_session_counts": {
+    "test": 9,
+    "train": 30,
+    "validation": 6
+  },
+  "split_window_counts": {
+    "test": 322,
+    "train": 1076,
+    "validation": 218
+  },
+  "targets": {
+    "each_class_recall_at_least": 0.8,
+    "macro_f1_at_least": 0.85,
+    "no_movement_recall_at_least": 0.9
+  },
+  "targets_met": false,
+  "test": {
+    "class_metrics": {
+      "NO_MOVEMENT": {
+        "f1": 0.6031746031746031,
+        "precision": 0.6785714285714286,
+        "recall": 0.5428571428571428,
+        "support": 105
+      },
+      "SIT_STAND": {
+        "f1": 0.4057971014492754,
+        "precision": 0.4375,
+        "recall": 0.3783783783783784,
+        "support": 111
+      },
+      "WALKING": {
+        "f1": 0.6963562753036437,
+        "precision": 0.6099290780141844,
+        "recall": 0.8113207547169812,
+        "support": 106
+      }
+    },
+    "classification_report": {
+      "NO_MOVEMENT": {
+        "f1-score": 0.6031746031746031,
+        "precision": 0.6785714285714286,
+        "recall": 0.5428571428571428,
+        "support": 105.0
+      },
+      "SIT_STAND": {
+        "f1-score": 0.4057971014492754,
+        "precision": 0.4375,
+        "recall": 0.3783783783783784,
+        "support": 111.0
+      },
+      "WALKING": {
+        "f1-score": 0.6963562753036437,
+        "precision": 0.6099290780141844,
+        "recall": 0.8113207547169812,
+        "support": 106.0
+      },
+      "macro avg": {
+        "f1-score": 0.5684426599758408,
+        "precision": 0.5753335021952043,
+        "recall": 0.5775187586508341,
+        "support": 322.0
+      },
+      "micro avg": {
+        "f1-score": 0.5754276827371695,
+        "precision": 0.5763239875389408,
+        "recall": 0.5745341614906833,
+        "support": 322.0
+      },
+      "weighted avg": {
+        "f1-score": 0.5658092446471713,
+        "precision": 0.5728726157437998,
+        "recall": 0.5745341614906833,
+        "support": 322.0
+      }
+    },
+    "confusion_matrix": [
+      [
+        57,
+        35,
+        13
+      ],
+      [
+        26,
+        42,
+        42
+      ],
+      [
+        1,
+        19,
+        86
+      ]
+    ],
+    "coverage": 0.9968944099378882,
+    "macro_f1": 0.5684426599758408,
+    "macro_precision": 0.5753335021952043,
+    "macro_recall": 0.5775187586508341,
+    "misclassified_sessions": [
+      {
+        "correct": false,
+        "expected": "SIT_STAND",
+        "predicted": "WALKING",
+        "session_id": "20260930T015937.406803Z-210ba224",
+        "votes": {
+          "NO_MOVEMENT": 10,
+          "SIT_STAND": 7,
+          "WALKING": 20
+        }
+      },
+      {
+        "correct": false,
+        "expected": "SIT_STAND",
+        "predicted": "WALKING",
+        "session_id": "20260930T020029.384037Z-3a7c5659",
+        "votes": {
+          "NO_MOVEMENT": 10,
+          "SIT_STAND": 5,
+          "UNKNOWN": 1,
+          "WALKING": 21
+        }
+      },
+      {
+        "correct": false,
+        "expected": "NO_MOVEMENT",
+        "predicted": "SIT_STAND",
+        "session_id": "20260930T023018.013591Z-fe0e330b",
+        "votes": {
+          "NO_MOVEMENT": 4,
+          "SIT_STAND": 18,
+          "WALKING": 10
+        }
+      }
+    ],
+    "misclassified_windows": [
+      {
+        "confidence": 0.42333333333333334,
+        "expected": "SIT_STAND",
+        "predicted": "NO_MOVEMENT",
+        "session_id": "20260930T015937.406803Z-210ba224",
+        "window_start_seconds": 5.0
+      },
+      {
+        "confidence": 0.57,
+        "expected": "SIT_STAND",
+        "predicted": "WALKING",
+        "session_id": "20260930T015937.406803Z-210ba224",
+        "window_start_seconds": 6.5
+      },
+      {
+        "confidence": 0.5466666666666666,
+        "expected": "SIT_STAND",
+        "predicted": "WALKING",
+        "session_id": "20260930T015937.406803Z-210ba224",
+        "window_start_seconds": 7.0
+      },
+      {
+        "confidence": 0.5966666666666667,
+        "expected": "SIT_STAND",
+        "predicted": "WALKING",
+        "session_id": "20260930T015937.406803Z-210ba224",
+        "window_start_seconds": 7.5
+      },
+      {
+        "confidence": 0.64,
+        "expected": "SIT_STAND",
+        "predicted": "WALKING",
+        "session_id": "20260930T015937.406803Z-210ba224",
+        "window_start_seconds": 8.0
+      },
+      {
+        "confidence": 0.6533333333333333,
+        "expected": "SIT_STAND",
+        "predicted": "WALKING",
+        "session_id": "20260930T015937.406803Z-210ba224",
+        "window_start_seconds": 8.5
+      },
+      {
+        "confidence": 0.72,
+        "expected": "SIT_STAND",
+        "predicted": "NO_MOVEMENT",
+        "session_id": "20260930T015937.406803Z-210ba224",
+        "window_start_seconds": 9.5
+      },
+      {
+        "confidence": 0.54,
+        "expected": "SIT_STAND",
+        "predicted": "NO_MOVEMENT",
+        "session_id": "20260930T015937.406803Z-210ba224",
+        "window_start_seconds": 10.0
+      },
+      {
+        "confidence": 0.8466666666666667,
+        "expected": "SIT_STAND",
+        "predicted": "WALKING",
+        "session_id": "20260930T015937.406803Z-210ba224",
+        "window_start_seconds": 10.5
+      },
+      {
+        "confidence": 0.9333333333333333,
+        "expected": "SIT_STAND",
+        "predicted": "WALKING",
+        "session_id": "20260930T015937.406803Z-210ba224",
+        "window_start_seconds": 11.0
+      },
+      {
+        "confidence": 0.52,
+        "expected": "SIT_STAND",
+        "predicted": "WALKING",
+        "session_id": "20260930T015937.406803Z-210ba224",
+        "window_start_seconds": 11.5
+      },
+      {
+        "confidence": 0.54,
+        "expected": "SIT_STAND",
+        "predicted": "WALKING",
+        "session_id": "20260930T015937.406803Z-210ba224",
+        "window_start_seconds": 12.5
+      },
+      {
+        "confidence": 0.5366666666666666,
+        "expected": "SIT_STAND",
+        "predicted": "NO_MOVEMENT",
+        "session_id": "20260930T015937.406803Z-210ba224",
+        "window_start_seconds": 13.0
+      },
+      {
+        "confidence": 0.8966666666666666,
+        "expected": "SIT_STAND",
+        "predicted": "NO_MOVEMENT",
+        "session_id": "20260930T015937.406803Z-210ba224",
+        "window_start_seconds": 13.5
+      },
+      {
+        "confidence": 0.7333333333333333,
+        "expected": "SIT_STAND",
+        "predicted": "NO_MOVEMENT",
+        "session_id": "20260930T015937.406803Z-210ba224",
+        "window_start_seconds": 14.0
+      },
+      {
+        "confidence": 0.6666666666666666,
+        "expected": "SIT_STAND",
+        "predicted": "WALKING",
+        "session_id": "20260930T015937.406803Z-210ba224",
+        "window_start_seconds": 15.0
+      },
+      {
+        "confidence": 0.49333333333333335,
+        "expected": "SIT_STAND",
+        "predicted": "WALKING",
+        "session_id": "20260930T015937.406803Z-210ba224",
+        "window_start_seconds": 16.0
+      },
+      {
+        "confidence": 0.82,
+        "expected": "SIT_STAND",
+        "predicted": "NO_MOVEMENT",
+        "session_id": "20260930T015937.406803Z-210ba224",
+        "window_start_seconds": 17.0
+      },
+      {
+        "confidence": 0.52,
+        "expected": "SIT_STAND",
+        "predicted": "NO_MOVEMENT",
+        "session_id": "20260930T015937.406803Z-210ba224",
+        "window_start_seconds": 17.5
+      },
+      {
+        "confidence": 0.5,
+        "expected": "SIT_STAND",
+        "predicted": "WALKING",
+        "session_id": "20260930T015937.406803Z-210ba224",
+        "window_start_seconds": 18.0
+      },
+      {
+        "confidence": 0.49333333333333335,
+        "expected": "SIT_STAND",
+        "predicted": "WALKING",
+        "session_id": "20260930T015937.406803Z-210ba224",
+        "window_start_seconds": 18.5
+      },
+      {
+        "confidence": 0.7633333333333333,
+        "expected": "SIT_STAND",
+        "predicted": "WALKING",
+        "session_id": "20260930T015937.406803Z-210ba224",
+        "window_start_seconds": 19.0
+      },
+      {
+        "confidence": 0.99,
+        "expected": "SIT_STAND",
+        "predicted": "WALKING",
+        "session_id": "20260930T015937.406803Z-210ba224",
+        "window_start_seconds": 19.5
+      },
+      {
+        "confidence": 0.6933333333333334,
+        "expected": "SIT_STAND",
+        "predicted": "WALKING",
+        "session_id": "20260930T015937.406803Z-210ba224",
+        "window_start_seconds": 20.0
+      },
+      {
+        "confidence": 0.79,
+        "expected": "SIT_STAND",
+        "predicted": "NO_MOVEMENT",
+        "session_id": "20260930T015937.406803Z-210ba224",
+        "window_start_seconds": 20.5
+      },
+      {
+        "confidence": 0.39666666666666667,
+        "expected": "SIT_STAND",
+        "predicted": "WALKING",
+        "session_id": "20260930T015937.406803Z-210ba224",
+        "window_start_seconds": 21.0
+      },
+      {
+        "confidence": 0.43,
+        "expected": "SIT_STAND",
+        "predicted": "NO_MOVEMENT",
+        "session_id": "20260930T015937.406803Z-210ba224",
+        "window_start_seconds": 21.5
+      },
+      {
+        "confidence": 0.9466666666666667,
+        "expected": "SIT_STAND",
+        "predicted": "WALKING",
+        "session_id": "20260930T015937.406803Z-210ba224",
+        "window_start_seconds": 22.0
+      },
+      {
+        "confidence": 0.9266666666666666,
+        "expected": "SIT_STAND",
+        "predicted": "WALKING",
+        "session_id": "20260930T015937.406803Z-210ba224",
+        "window_start_seconds": 22.5
+      },
+      {
+        "confidence": 0.8866666666666667,
+        "expected": "SIT_STAND",
+        "predicted": "WALKING",
+        "session_id": "20260930T015937.406803Z-210ba224",
+        "window_start_seconds": 23.0
+      },
+      {
+        "confidence": 0.5733333333333334,
+        "expected": "SIT_STAND",
+        "predicted": "NO_MOVEMENT",
+        "session_id": "20260930T020029.384037Z-3a7c5659",
+        "window_start_seconds": 5.0
+      },
+      {
+        "confidence": 0.5666666666666667,
+        "expected": "SIT_STAND",
+        "predicted": "WALKING",
+        "session_id": "20260930T020029.384037Z-3a7c5659",
+        "window_start_seconds": 5.5
+      },
+      {
+        "confidence": 0.9266666666666666,
+        "expected": "SIT_STAND",
+        "predicted": "WALKING",
+        "session_id": "20260930T020029.384037Z-3a7c5659",
+        "window_start_seconds": 6.0
+      },
+      {
+        "confidence": 0.7233333333333334,
+        "expected": "SIT_STAND",
+        "predicted": "WALKING",
+        "session_id": "20260930T020029.384037Z-3a7c5659",
+        "window_start_seconds": 6.5
+      },
+      {
+        "confidence": 0.4066666666666667,
+        "expected": "SIT_STAND",
+        "predicted": "NO_MOVEMENT",
+        "session_id": "20260930T020029.384037Z-3a7c5659",
+        "window_start_seconds": 7.0
+      },
+      {
+        "confidence": 0.55,
+        "expected": "SIT_STAND",
+        "predicted": "NO_MOVEMENT",
+        "session_id": "20260930T020029.384037Z-3a7c5659",
+        "window_start_seconds": 7.5
+      },
+      {
+        "confidence": 0.5033333333333333,
+        "expected": "SIT_STAND",
+        "predicted": "WALKING",
+        "session_id": "20260930T020029.384037Z-3a7c5659",
+        "window_start_seconds": 9.0
+      },
+      {
+        "confidence": 0.5433333333333333,
+        "expected": "SIT_STAND",
+        "predicted": "WALKING",
+        "session_id": "20260930T020029.384037Z-3a7c5659",
+        "window_start_seconds": 9.5
+      },
+      {
+        "confidence": 0.5,
+        "expected": "SIT_STAND",
+        "predicted": "WALKING",
+        "session_id": "20260930T020029.384037Z-3a7c5659",
+        "window_start_seconds": 10.0
+      },
+      {
+        "confidence": 0.78,
+        "expected": "SIT_STAND",
+        "predicted": "WALKING",
+        "session_id": "20260930T020029.384037Z-3a7c5659",
+        "window_start_seconds": 10.5
+      },
+      {
+        "confidence": 0.5933333333333334,
+        "expected": "SIT_STAND",
+        "predicted": "NO_MOVEMENT",
+        "session_id": "20260930T020029.384037Z-3a7c5659",
+        "window_start_seconds": 11.0
+      },
+      {
+        "confidence": 0.6633333333333333,
+        "expected": "SIT_STAND",
+        "predicted": "NO_MOVEMENT",
+        "session_id": "20260930T020029.384037Z-3a7c5659",
+        "window_start_seconds": 11.5
+      },
+      {
+        "confidence": 0.36333333333333334,
+        "expected": "SIT_STAND",
+        "predicted": "UNKNOWN",
+        "session_id": "20260930T020029.384037Z-3a7c5659",
+        "window_start_seconds": 12.0
+      },
+      {
+        "confidence": 0.58,
+        "expected": "SIT_STAND",
+        "predicted": "WALKING",
+        "session_id": "20260930T020029.384037Z-3a7c5659",
+        "window_start_seconds": 12.5
+      },
+      {
+        "confidence": 0.6966666666666667,
+        "expected": "SIT_STAND",
+        "predicted": "WALKING",
+        "session_id": "20260930T020029.384037Z-3a7c5659",
+        "window_start_seconds": 13.0
+      },
+      {
+        "confidence": 0.5866666666666667,
+        "expected": "SIT_STAND",
+        "predicted": "WALKING",
+        "session_id": "20260930T020029.384037Z-3a7c5659",
+        "window_start_seconds": 13.5
+      },
+      {
+        "confidence": 0.42,
+        "expected": "SIT_STAND",
+        "predicted": "WALKING",
+        "session_id": "20260930T020029.384037Z-3a7c5659",
+        "window_start_seconds": 14.0
+      },
+      {
+        "confidence": 0.48333333333333334,
+        "expected": "SIT_STAND",
+        "predicted": "WALKING",
+        "session_id": "20260930T020029.384037Z-3a7c5659",
+        "window_start_seconds": 14.5
+      },
+      {
+        "confidence": 0.6166666666666667,
+        "expected": "SIT_STAND",
+        "predicted": "WALKING",
+        "session_id": "20260930T020029.384037Z-3a7c5659",
+        "window_start_seconds": 16.0
+      },
+      {
+        "confidence": 0.7566666666666667,
+        "expected": "SIT_STAND",
+        "predicted": "WALKING",
+        "session_id": "20260930T020029.384037Z-3a7c5659",
+        "window_start_seconds": 16.5
+      },
+      {
+        "confidence": 0.8866666666666667,
+        "expected": "SIT_STAND",
+        "predicted": "WALKING",
+        "session_id": "20260930T020029.384037Z-3a7c5659",
+        "window_start_seconds": 17.0
+      },
+      {
+        "confidence": 0.41333333333333333,
+        "expected": "SIT_STAND",
+        "predicted": "WALKING",
+        "session_id": "20260930T020029.384037Z-3a7c5659",
+        "window_start_seconds": 17.5
+      },
+      {
+        "confidence": 0.73,
+        "expected": "SIT_STAND",
+        "predicted": "NO_MOVEMENT",
+        "session_id": "20260930T020029.384037Z-3a7c5659",
+        "window_start_seconds": 18.0
+      },
+      {
+        "confidence": 0.9133333333333333,
+        "expected": "SIT_STAND",
+        "predicted": "WALKING",
+        "session_id": "20260930T020029.384037Z-3a7c5659",
+        "window_start_seconds": 19.0
+      },
+      {
+        "confidence": 0.78,
+        "expected": "SIT_STAND",
+        "predicted": "WALKING",
+        "session_id": "20260930T020029.384037Z-3a7c5659",
+        "window_start_seconds": 19.5
+      },
+      {
+        "confidence": 0.9133333333333333,
+        "expected": "SIT_STAND",
+        "predicted": "WALKING",
+        "session_id": "20260930T020029.384037Z-3a7c5659",
+        "window_start_seconds": 20.0
+      },
+      {
+        "confidence": 0.5466666666666666,
+        "expected": "SIT_STAND",
+        "predicted": "WALKING",
+        "session_id": "20260930T020029.384037Z-3a7c5659",
+        "window_start_seconds": 20.5
+      },
+      {
+        "confidence": 0.5566666666666666,
+        "expected": "SIT_STAND",
+        "predicted": "WALKING",
+        "session_id": "20260930T020029.384037Z-3a7c5659",
+        "window_start_seconds": 21.0
+      },
+      {
+        "confidence": 0.6166666666666667,
+        "expected": "SIT_STAND",
+        "predicted": "NO_MOVEMENT",
+        "session_id": "20260930T020029.384037Z-3a7c5659",
+        "window_start_seconds": 21.5
+      },
+      {
+        "confidence": 0.5366666666666666,
+        "expected": "SIT_STAND",
+        "predicted": "NO_MOVEMENT",
+        "session_id": "20260930T020029.384037Z-3a7c5659",
+        "window_start_seconds": 22.0
+      },
+      {
+        "confidence": 0.5033333333333333,
+        "expected": "SIT_STAND",
+        "predicted": "NO_MOVEMENT",
+        "session_id": "20260930T020029.384037Z-3a7c5659",
+        "window_start_seconds": 22.5
+      },
+      {
+        "confidence": 0.6733333333333333,
+        "expected": "SIT_STAND",
+        "predicted": "NO_MOVEMENT",
+        "session_id": "20260930T020029.384037Z-3a7c5659",
+        "window_start_seconds": 23.0
+      },
+      {
+        "confidence": 0.5133333333333333,
+        "expected": "SIT_STAND",
+        "predicted": "NO_MOVEMENT",
+        "session_id": "20260930T021201.732776Z-9176b413",
+        "window_start_seconds": 7.5
+      },
+      {
+        "confidence": 0.61,
+        "expected": "SIT_STAND",
+        "predicted": "NO_MOVEMENT",
+        "session_id": "20260930T021201.732776Z-9176b413",
+        "window_start_seconds": 15.0
+      },
+      {
+        "confidence": 0.77,
+        "expected": "SIT_STAND",
+        "predicted": "NO_MOVEMENT",
+        "session_id": "20260930T021201.732776Z-9176b413",
+        "window_start_seconds": 16.0
+      },
+      {
+        "confidence": 0.7066666666666667,
+        "expected": "SIT_STAND",
+        "predicted": "NO_MOVEMENT",
+        "session_id": "20260930T021201.732776Z-9176b413",
+        "window_start_seconds": 16.5
+      },
+      {
+        "confidence": 0.7833333333333333,
+        "expected": "SIT_STAND",
+        "predicted": "NO_MOVEMENT",
+        "session_id": "20260930T021201.732776Z-9176b413",
+        "window_start_seconds": 17.0
+      },
+      {
+        "confidence": 0.5566666666666666,
+        "expected": "SIT_STAND",
+        "predicted": "WALKING",
+        "session_id": "20260930T021201.732776Z-9176b413",
+        "window_start_seconds": 17.5
+      },
+      {
+        "confidence": 0.44666666666666666,
+        "expected": "SIT_STAND",
+        "predicted": "NO_MOVEMENT",
+        "session_id": "20260930T021201.732776Z-9176b413",
+        "window_start_seconds": 22.5
+      },
+      {
+        "confidence": 0.7533333333333333,
+        "expected": "WALKING",
+        "predicted": "SIT_STAND",
+        "session_id": "20260930T022042.372682Z-ce492a39",
+        "window_start_seconds": 19.0
+      },
+      {
+        "confidence": 0.6033333333333334,
+        "expected": "WALKING",
+        "predicted": "SIT_STAND",
+        "session_id": "20260930T022042.372682Z-ce492a39",
+        "window_start_seconds": 19.5
+      },
+      {
+        "confidence": 0.6133333333333333,
+        "expected": "WALKING",
+        "predicted": "SIT_STAND",
+        "session_id": "20260930T022042.372682Z-ce492a39",
+        "window_start_seconds": 20.0
+      },
+      {
+        "confidence": 0.7233333333333334,
+        "expected": "WALKING",
+        "predicted": "SIT_STAND",
+        "session_id": "20260930T022042.372682Z-ce492a39",
+        "window_start_seconds": 20.5
+      },
+      {
+        "confidence": 0.6866666666666666,
+        "expected": "WALKING",
+        "predicted": "NO_MOVEMENT",
+        "session_id": "20260930T022042.372682Z-ce492a39",
+        "window_start_seconds": 23.0
+      },
+      {
+        "confidence": 0.62,
+        "expected": "WALKING",
+        "predicted": "SIT_STAND",
+        "session_id": "20260930T022128.219722Z-bea00675",
+        "window_start_seconds": 5.5
+      },
+      {
+        "confidence": 0.5066666666666667,
+        "expected": "WALKING",
+        "predicted": "SIT_STAND",
+        "session_id": "20260930T022128.219722Z-bea00675",
+        "window_start_seconds": 8.0
+      },
+      {
+        "confidence": 0.66,
+        "expected": "WALKING",
+        "predicted": "SIT_STAND",
+        "session_id": "20260930T022128.219722Z-bea00675",
+        "window_start_seconds": 16.5
+      },
+      {
+        "confidence": 0.41,
+        "expected": "WALKING",
+        "predicted": "SIT_STAND",
+        "session_id": "20260930T022128.219722Z-bea00675",
+        "window_start_seconds": 17.0
+      },
+      {
+        "confidence": 0.5633333333333334,
+        "expected": "WALKING",
+        "predicted": "SIT_STAND",
+        "session_id": "20260930T022128.219722Z-bea00675",
+        "window_start_seconds": 17.5
+      },
+      {
+        "confidence": 0.48,
+        "expected": "WALKING",
+        "predicted": "SIT_STAND",
+        "session_id": "20260930T022128.219722Z-bea00675",
+        "window_start_seconds": 18.0
+      },
+      {
+        "confidence": 0.57,
+        "expected": "WALKING",
+        "predicted": "SIT_STAND",
+        "session_id": "20260930T022128.219722Z-bea00675",
+        "window_start_seconds": 18.5
+      },
+      {
+        "confidence": 0.52,
+        "expected": "WALKING",
+        "predicted": "SIT_STAND",
+        "session_id": "20260930T022128.219722Z-bea00675",
+        "window_start_seconds": 19.0
+      },
+      {
+        "confidence": 0.5266666666666666,
+        "expected": "WALKING",
+        "predicted": "SIT_STAND",
+        "session_id": "20260930T022128.219722Z-bea00675",
+        "window_start_seconds": 20.0
+      },
+      {
+        "confidence": 0.5133333333333333,
+        "expected": "WALKING",
+        "predicted": "SIT_STAND",
+        "session_id": "20260930T022128.219722Z-bea00675",
+        "window_start_seconds": 21.0
+      },
+      {
+        "confidence": 0.5433333333333333,
+        "expected": "WALKING",
+        "predicted": "SIT_STAND",
+        "session_id": "20260930T022707.659292Z-6c3a01bb",
+        "window_start_seconds": 9.5
+      },
+      {
+        "confidence": 0.6366666666666667,
+        "expected": "WALKING",
+        "predicted": "SIT_STAND",
+        "session_id": "20260930T022707.659292Z-6c3a01bb",
+        "window_start_seconds": 14.5
+      },
+      {
+        "confidence": 0.6,
+        "expected": "WALKING",
+        "predicted": "SIT_STAND",
+        "session_id": "20260930T022707.659292Z-6c3a01bb",
+        "window_start_seconds": 15.5
+      },
+      {
+        "confidence": 0.79,
+        "expected": "WALKING",
+        "predicted": "SIT_STAND",
+        "session_id": "20260930T022707.659292Z-6c3a01bb",
+        "window_start_seconds": 16.0
+      },
+      {
+        "confidence": 0.49333333333333335,
+        "expected": "WALKING",
+        "predicted": "SIT_STAND",
+        "session_id": "20260930T022707.659292Z-6c3a01bb",
+        "window_start_seconds": 20.0
+      },
+      {
+        "confidence": 0.6066666666666667,
+        "expected": "NO_MOVEMENT",
+        "predicted": "WALKING",
+        "session_id": "20260930T023018.013591Z-fe0e330b",
+        "window_start_seconds": 5.0
+      },
+      {
+        "confidence": 0.6066666666666667,
+        "expected": "NO_MOVEMENT",
+        "predicted": "WALKING",
+        "session_id": "20260930T023018.013591Z-fe0e330b",
+        "window_start_seconds": 5.5
+      },
+      {
+        "confidence": 0.48333333333333334,
+        "expected": "NO_MOVEMENT",
+        "predicted": "WALKING",
+        "session_id": "20260930T023018.013591Z-fe0e330b",
+        "window_start_seconds": 6.0
+      },
+      {
+        "confidence": 0.71,
+        "expected": "NO_MOVEMENT",
+        "predicted": "WALKING",
+        "session_id": "20260930T023018.013591Z-fe0e330b",
+        "window_start_seconds": 6.5
+      },
+      {
+        "confidence": 0.6733333333333333,
+        "expected": "NO_MOVEMENT",
+        "predicted": "SIT_STAND",
+        "session_id": "20260930T023018.013591Z-fe0e330b",
+        "window_start_seconds": 9.5
+      },
+      {
+        "confidence": 0.6766666666666666,
+        "expected": "NO_MOVEMENT",
+        "predicted": "SIT_STAND",
+        "session_id": "20260930T023018.013591Z-fe0e330b",
+        "window_start_seconds": 10.0
+      },
+      {
+        "confidence": 0.57,
+        "expected": "NO_MOVEMENT",
+        "predicted": "WALKING",
+        "session_id": "20260930T023018.013591Z-fe0e330b",
+        "window_start_seconds": 10.5
+      },
+      {
+        "confidence": 0.5066666666666667,
+        "expected": "NO_MOVEMENT",
+        "predicted": "SIT_STAND",
+        "session_id": "20260930T023018.013591Z-fe0e330b",
+        "window_start_seconds": 11.0
+      },
+      {
+        "confidence": 0.5033333333333333,
+        "expected": "NO_MOVEMENT",
+        "predicted": "SIT_STAND",
+        "session_id": "20260930T023018.013591Z-fe0e330b",
+        "window_start_seconds": 11.5
+      },
+      {
+        "confidence": 0.5066666666666667,
+        "expected": "NO_MOVEMENT",
+        "predicted": "SIT_STAND",
+        "session_id": "20260930T023018.013591Z-fe0e330b",
+        "window_start_seconds": 12.0
+      },
+      {
+        "confidence": 0.5166666666666667,
+        "expected": "NO_MOVEMENT",
+        "predicted": "SIT_STAND",
+        "session_id": "20260930T023018.013591Z-fe0e330b",
+        "window_start_seconds": 12.5
+      },
+      {
+        "confidence": 0.5933333333333334,
+        "expected": "NO_MOVEMENT",
+        "predicted": "SIT_STAND",
+        "session_id": "20260930T023018.013591Z-fe0e330b",
+        "window_start_seconds": 14.0
+      },
+      {
+        "confidence": 0.5966666666666667,
+        "expected": "NO_MOVEMENT",
+        "predicted": "SIT_STAND",
+        "session_id": "20260930T023018.013591Z-fe0e330b",
+        "window_start_seconds": 15.0
+      },
+      {
+        "confidence": 0.6266666666666667,
+        "expected": "NO_MOVEMENT",
+        "predicted": "SIT_STAND",
+        "session_id": "20260930T023018.013591Z-fe0e330b",
+        "window_start_seconds": 15.5
+      },
+      {
+        "confidence": 0.5133333333333333,
+        "expected": "NO_MOVEMENT",
+        "predicted": "SIT_STAND",
+        "session_id": "20260930T023018.013591Z-fe0e330b",
+        "window_start_seconds": 16.0
+      },
+      {
+        "confidence": 0.48,
+        "expected": "NO_MOVEMENT",
+        "predicted": "WALKING",
+        "session_id": "20260930T023018.013591Z-fe0e330b",
+        "window_start_seconds": 16.5
+      },
+      {
+        "confidence": 0.7266666666666667,
+        "expected": "NO_MOVEMENT",
+        "predicted": "SIT_STAND",
+        "session_id": "20260930T023018.013591Z-fe0e330b",
+        "window_start_seconds": 17.0
+      },
+      {
+        "confidence": 0.6666666666666666,
+        "expected": "NO_MOVEMENT",
+        "predicted": "SIT_STAND",
+        "session_id": "20260930T023018.013591Z-fe0e330b",
+        "window_start_seconds": 17.5
+      },
+      {
+        "confidence": 0.6966666666666667,
+        "expected": "NO_MOVEMENT",
+        "predicted": "SIT_STAND",
+        "session_id": "20260930T023018.013591Z-fe0e330b",
+        "window_start_seconds": 18.0
+      },
+      {
+        "confidence": 0.69,
+        "expected": "NO_MOVEMENT",
+        "predicted": "SIT_STAND",
+        "session_id": "20260930T023018.013591Z-fe0e330b",
+        "window_start_seconds": 18.5
+      },
+      {
+        "confidence": 0.8433333333333334,
+        "expected": "NO_MOVEMENT",
+        "predicted": "SIT_STAND",
+        "session_id": "20260930T023018.013591Z-fe0e330b",
+        "window_start_seconds": 19.0
+      },
+      {
+        "confidence": 0.7133333333333334,
+        "expected": "NO_MOVEMENT",
+        "predicted": "SIT_STAND",
+        "session_id": "20260930T023018.013591Z-fe0e330b",
+        "window_start_seconds": 19.5
+      },
+      {
+        "confidence": 0.44,
+        "expected": "NO_MOVEMENT",
+        "predicted": "SIT_STAND",
+        "session_id": "20260930T023018.013591Z-fe0e330b",
+        "window_start_seconds": 20.0
+      },
+      {
+        "confidence": 0.5733333333333334,
+        "expected": "NO_MOVEMENT",
+        "predicted": "SIT_STAND",
+        "session_id": "20260930T023018.013591Z-fe0e330b",
+        "window_start_seconds": 20.5
+      },
+      {
+        "confidence": 0.69,
+        "expected": "NO_MOVEMENT",
+        "predicted": "WALKING",
+        "session_id": "20260930T023018.013591Z-fe0e330b",
+        "window_start_seconds": 21.0
+      },
+      {
+        "confidence": 0.8566666666666667,
+        "expected": "NO_MOVEMENT",
+        "predicted": "WALKING",
+        "session_id": "20260930T023018.013591Z-fe0e330b",
+        "window_start_seconds": 22.0
+      },
+      {
+        "confidence": 0.8433333333333334,
+        "expected": "NO_MOVEMENT",
+        "predicted": "WALKING",
+        "session_id": "20260930T023018.013591Z-fe0e330b",
+        "window_start_seconds": 22.5
+      },
+      {
+        "confidence": 0.7866666666666666,
+        "expected": "NO_MOVEMENT",
+        "predicted": "WALKING",
+        "session_id": "20260930T023018.013591Z-fe0e330b",
+        "window_start_seconds": 23.0
+      },
+      {
+        "confidence": 0.63,
+        "expected": "NO_MOVEMENT",
+        "predicted": "WALKING",
+        "session_id": "20260930T023255.623695Z-999f2dc3",
+        "window_start_seconds": 5.0
+      },
+      {
+        "confidence": 0.7,
+        "expected": "NO_MOVEMENT",
+        "predicted": "WALKING",
+        "session_id": "20260930T023255.623695Z-999f2dc3",
+        "window_start_seconds": 5.5
+      },
+      {
+        "confidence": 0.5733333333333334,
+        "expected": "NO_MOVEMENT",
+        "predicted": "SIT_STAND",
+        "session_id": "20260930T023255.623695Z-999f2dc3",
+        "window_start_seconds": 12.0
+      },
+      {
+        "confidence": 0.7433333333333333,
+        "expected": "NO_MOVEMENT",
+        "predicted": "SIT_STAND",
+        "session_id": "20260930T023255.623695Z-999f2dc3",
+        "window_start_seconds": 12.5
+      },
+      {
+        "confidence": 0.6866666666666666,
+        "expected": "NO_MOVEMENT",
+        "predicted": "SIT_STAND",
+        "session_id": "20260930T023255.623695Z-999f2dc3",
+        "window_start_seconds": 15.5
+      },
+      {
+        "confidence": 0.59,
+        "expected": "NO_MOVEMENT",
+        "predicted": "SIT_STAND",
+        "session_id": "20260930T023255.623695Z-999f2dc3",
+        "window_start_seconds": 16.0
+      },
+      {
+        "confidence": 0.6233333333333333,
+        "expected": "NO_MOVEMENT",
+        "predicted": "SIT_STAND",
+        "session_id": "20260930T023255.623695Z-999f2dc3",
+        "window_start_seconds": 16.5
+      },
+      {
+        "confidence": 0.5066666666666667,
+        "expected": "NO_MOVEMENT",
+        "predicted": "SIT_STAND",
+        "session_id": "20260930T023255.623695Z-999f2dc3",
+        "window_start_seconds": 17.0
+      },
+      {
+        "confidence": 0.55,
+        "expected": "NO_MOVEMENT",
+        "predicted": "SIT_STAND",
+        "session_id": "20260930T023255.623695Z-999f2dc3",
+        "window_start_seconds": 18.5
+      },
+      {
+        "confidence": 0.5533333333333333,
+        "expected": "NO_MOVEMENT",
+        "predicted": "SIT_STAND",
+        "session_id": "20260930T023255.623695Z-999f2dc3",
+        "window_start_seconds": 19.0
+      },
+      {
+        "confidence": 0.5733333333333334,
+        "expected": "NO_MOVEMENT",
+        "predicted": "SIT_STAND",
+        "session_id": "20260930T023255.623695Z-999f2dc3",
+        "window_start_seconds": 23.0
+      },
+      {
+        "confidence": 0.4866666666666667,
+        "expected": "NO_MOVEMENT",
+        "predicted": "SIT_STAND",
+        "session_id": "20260930T023627.707071Z-1dd2f804",
+        "window_start_seconds": 5.5
+      },
+      {
+        "confidence": 0.67,
+        "expected": "NO_MOVEMENT",
+        "predicted": "SIT_STAND",
+        "session_id": "20260930T023627.707071Z-1dd2f804",
+        "window_start_seconds": 6.0
+      },
+      {
+        "confidence": 0.54,
+        "expected": "NO_MOVEMENT",
+        "predicted": "SIT_STAND",
+        "session_id": "20260930T023627.707071Z-1dd2f804",
+        "window_start_seconds": 6.5
+      },
+      {
+        "confidence": 0.65,
+        "expected": "NO_MOVEMENT",
+        "predicted": "SIT_STAND",
+        "session_id": "20260930T023627.707071Z-1dd2f804",
+        "window_start_seconds": 8.0
+      },
+      {
+        "confidence": 0.5333333333333333,
+        "expected": "NO_MOVEMENT",
+        "predicted": "SIT_STAND",
+        "session_id": "20260930T023627.707071Z-1dd2f804",
+        "window_start_seconds": 8.5
+      },
+      {
+        "confidence": 0.6333333333333333,
+        "expected": "NO_MOVEMENT",
+        "predicted": "SIT_STAND",
+        "session_id": "20260930T023627.707071Z-1dd2f804",
+        "window_start_seconds": 9.0
+      },
+      {
+        "confidence": 0.5066666666666667,
+        "expected": "NO_MOVEMENT",
+        "predicted": "SIT_STAND",
+        "session_id": "20260930T023627.707071Z-1dd2f804",
+        "window_start_seconds": 10.0
+      },
+      {
+        "confidence": 0.6033333333333334,
+        "expected": "NO_MOVEMENT",
+        "predicted": "WALKING",
+        "session_id": "20260930T023627.707071Z-1dd2f804",
+        "window_start_seconds": 12.0
+      },
+      {
+        "confidence": 0.6633333333333333,
+        "expected": "NO_MOVEMENT",
+        "predicted": "SIT_STAND",
+        "session_id": "20260930T023627.707071Z-1dd2f804",
+        "window_start_seconds": 23.0
+      }
+    ],
+    "session_accuracy": 0.6666666666666666,
+    "session_results": [
+      {
+        "correct": false,
+        "expected": "SIT_STAND",
+        "predicted": "WALKING",
+        "session_id": "20260930T015937.406803Z-210ba224",
+        "votes": {
+          "NO_MOVEMENT": 10,
+          "SIT_STAND": 7,
+          "WALKING": 20
+        }
+      },
+      {
+        "correct": false,
+        "expected": "SIT_STAND",
+        "predicted": "WALKING",
+        "session_id": "20260930T020029.384037Z-3a7c5659",
+        "votes": {
+          "NO_MOVEMENT": 10,
+          "SIT_STAND": 5,
+          "UNKNOWN": 1,
+          "WALKING": 21
+        }
+      },
+      {
+        "correct": true,
+        "expected": "SIT_STAND",
+        "predicted": "SIT_STAND",
+        "session_id": "20260930T021201.732776Z-9176b413",
+        "votes": {
+          "NO_MOVEMENT": 6,
+          "SIT_STAND": 30,
+          "WALKING": 1
+        }
+      },
+      {
+        "correct": true,
+        "expected": "WALKING",
+        "predicted": "WALKING",
+        "session_id": "20260930T022042.372682Z-ce492a39",
+        "votes": {
+          "NO_MOVEMENT": 1,
+          "SIT_STAND": 4,
+          "WALKING": 27
+        }
+      },
+      {
+        "correct": true,
+        "expected": "WALKING",
+        "predicted": "WALKING",
+        "session_id": "20260930T022128.219722Z-bea00675",
+        "votes": {
+          "SIT_STAND": 10,
+          "WALKING": 27
+        }
+      },
+      {
+        "correct": true,
+        "expected": "WALKING",
+        "predicted": "WALKING",
+        "session_id": "20260930T022707.659292Z-6c3a01bb",
+        "votes": {
+          "SIT_STAND": 5,
+          "WALKING": 32
+        }
+      },
+      {
+        "correct": false,
+        "expected": "NO_MOVEMENT",
+        "predicted": "SIT_STAND",
+        "session_id": "20260930T023018.013591Z-fe0e330b",
+        "votes": {
+          "NO_MOVEMENT": 4,
+          "SIT_STAND": 18,
+          "WALKING": 10
+        }
+      },
+      {
+        "correct": true,
+        "expected": "NO_MOVEMENT",
+        "predicted": "NO_MOVEMENT",
+        "session_id": "20260930T023255.623695Z-999f2dc3",
+        "votes": {
+          "NO_MOVEMENT": 26,
+          "SIT_STAND": 9,
+          "WALKING": 2
+        }
+      },
+      {
+        "correct": true,
+        "expected": "NO_MOVEMENT",
+        "predicted": "NO_MOVEMENT",
+        "session_id": "20260930T023627.707071Z-1dd2f804",
+        "votes": {
+          "NO_MOVEMENT": 27,
+          "SIT_STAND": 8,
+          "WALKING": 1
+        }
+      }
+    ],
+    "window_accuracy": 0.5745341614906833
+  },
+  "threshold_search": [
+    {
+      "coverage": 1.0,
+      "macro_f1": 0.7419455324217229,
+      "threshold": 0.34
+    },
+    {
+      "coverage": 1.0,
+      "macro_f1": 0.7419455324217229,
+      "threshold": 0.35
+    },
+    {
+      "coverage": 1.0,
+      "macro_f1": 0.7419455324217229,
+      "threshold": 0.36
+    },
+    {
+      "coverage": 0.9954128440366973,
+      "macro_f1": 0.7438412401997837,
+      "threshold": 0.37
+    },
+    {
+      "coverage": 0.9908256880733946,
+      "macro_f1": 0.7403770795216925,
+      "threshold": 0.38
+    },
+    {
+      "coverage": 0.9908256880733946,
+      "macro_f1": 0.7403770795216925,
+      "threshold": 0.39
+    },
+    {
+      "coverage": 0.9908256880733946,
+      "macro_f1": 0.7403770795216925,
+      "threshold": 0.4
+    },
+    {
+      "coverage": 0.9908256880733946,
+      "macro_f1": 0.7403770795216925,
+      "threshold": 0.41
+    },
+    {
+      "coverage": 0.9908256880733946,
+      "macro_f1": 0.7403770795216925,
+      "threshold": 0.42
+    },
+    {
+      "coverage": 0.981651376146789,
+      "macro_f1": 0.7385692721372775,
+      "threshold": 0.43
+    },
+    {
+      "coverage": 0.9770642201834863,
+      "macro_f1": 0.7349997422519582,
+      "threshold": 0.44
+    },
+    {
+      "coverage": 0.9678899082568807,
+      "macro_f1": 0.7335990838088914,
+      "threshold": 0.45
+    },
+    {
+      "coverage": 0.9678899082568807,
+      "macro_f1": 0.7335990838088914,
+      "threshold": 0.46
+    },
+    {
+      "coverage": 0.9541284403669725,
+      "macro_f1": 0.7338970397793928,
+      "threshold": 0.47
+    },
+    {
+      "coverage": 0.944954128440367,
+      "macro_f1": 0.7329423602373418,
+      "threshold": 0.48
+    },
+    {
+      "coverage": 0.9311926605504587,
+      "macro_f1": 0.7286834693084693,
+      "threshold": 0.49
+    },
+    {
+      "coverage": 0.9036697247706422,
+      "macro_f1": 0.7227222413069202,
+      "threshold": 0.5
+    },
+    {
+      "coverage": 0.8761467889908257,
+      "macro_f1": 0.7181659839387527,
+      "threshold": 0.51
+    },
+    {
+      "coverage": 0.8440366972477065,
+      "macro_f1": 0.6989947931124402,
+      "threshold": 0.52
+    },
+    {
+      "coverage": 0.8256880733944955,
+      "macro_f1": 0.6841068946332104,
+      "threshold": 0.53
+    },
+    {
+      "coverage": 0.8073394495412844,
+      "macro_f1": 0.6738176610065093,
+      "threshold": 0.54
+    },
+    {
+      "coverage": 0.7706422018348624,
+      "macro_f1": 0.6669010123734532,
+      "threshold": 0.55
+    },
+    {
+      "coverage": 0.7568807339449541,
+      "macro_f1": 0.6614834012094285,
+      "threshold": 0.56
+    },
+    {
+      "coverage": 0.7293577981651376,
+      "macro_f1": 0.652715085724132,
+      "threshold": 0.57
+    },
+    {
+      "coverage": 0.7110091743119266,
+      "macro_f1": 0.6595296910589972,
+      "threshold": 0.58
+    },
+    {
+      "coverage": 0.7018348623853211,
+      "macro_f1": 0.6495435606845171,
+      "threshold": 0.59
+    },
+    {
+      "coverage": 0.6880733944954128,
+      "macro_f1": 0.6431173473480757,
+      "threshold": 0.6
+    },
+    {
+      "coverage": 0.6788990825688074,
+      "macro_f1": 0.6357402981677479,
+      "threshold": 0.61
+    },
+    {
+      "coverage": 0.6559633027522935,
+      "macro_f1": 0.6220931610762119,
+      "threshold": 0.62
+    },
+    {
+      "coverage": 0.6376146788990825,
+      "macro_f1": 0.6060908583978035,
+      "threshold": 0.63
+    },
+    {
+      "coverage": 0.6055045871559633,
+      "macro_f1": 0.5973520758417784,
+      "threshold": 0.64
+    },
+    {
+      "coverage": 0.5871559633027523,
+      "macro_f1": 0.5947601040838296,
+      "threshold": 0.65
+    },
+    {
+      "coverage": 0.573394495412844,
+      "macro_f1": 0.5840828380874147,
+      "threshold": 0.66
+    },
+    {
+      "coverage": 0.555045871559633,
+      "macro_f1": 0.5680018123276843,
+      "threshold": 0.67
+    },
+    {
+      "coverage": 0.5275229357798165,
+      "macro_f1": 0.5492286237407468,
+      "threshold": 0.68
+    },
+    {
+      "coverage": 0.481651376146789,
+      "macro_f1": 0.5223223589785994,
+      "threshold": 0.69
+    },
+    {
+      "coverage": 0.46788990825688076,
+      "macro_f1": 0.5060260740297351,
+      "threshold": 0.7
+    },
+    {
+      "coverage": 0.45871559633027525,
+      "macro_f1": 0.507855342322418,
+      "threshold": 0.71
+    },
+    {
+      "coverage": 0.43577981651376146,
+      "macro_f1": 0.48802336903602733,
+      "threshold": 0.72
+    },
+    {
+      "coverage": 0.42201834862385323,
+      "macro_f1": 0.4722622652177857,
+      "threshold": 0.73
+    },
+    {
+      "coverage": 0.4036697247706422,
+      "macro_f1": 0.46091011281624833,
+      "threshold": 0.74
+    },
+    {
+      "coverage": 0.3944954128440367,
+      "macro_f1": 0.45640658554044383,
+      "threshold": 0.75
+    },
+    {
+      "coverage": 0.3853211009174312,
+      "macro_f1": 0.4478114478114478,
+      "threshold": 0.76
+    },
+    {
+      "coverage": 0.3761467889908257,
+      "macro_f1": 0.4390550401978974,
+      "threshold": 0.77
+    },
+    {
+      "coverage": 0.3440366972477064,
+      "macro_f1": 0.39398736597378364,
+      "threshold": 0.78
+    },
+    {
+      "coverage": 0.3211009174311927,
+      "macro_f1": 0.3688941971194288,
+      "threshold": 0.79
+    },
+    {
+      "coverage": 0.3119266055045872,
+      "macro_f1": 0.35677802443734546,
+      "threshold": 0.8
+    },
+    {
+      "coverage": 0.2981651376146789,
+      "macro_f1": 0.35729163512044765,
+      "threshold": 0.81
+    },
+    {
+      "coverage": 0.28440366972477066,
+      "macro_f1": 0.3452414804225157,
+      "threshold": 0.82
+    },
+    {
+      "coverage": 0.23853211009174313,
+      "macro_f1": 0.29236180758441255,
+      "threshold": 0.83
+    },
+    {
+      "coverage": 0.21100917431192662,
+      "macro_f1": 0.25637685878649735,
+      "threshold": 0.84
+    },
+    {
+      "coverage": 0.2018348623853211,
+      "macro_f1": 0.24811171290667255,
+      "threshold": 0.85
+    },
+    {
+      "coverage": 0.18807339449541285,
+      "macro_f1": 0.23512919602940063,
+      "threshold": 0.86
+    },
+    {
+      "coverage": 0.17889908256880735,
+      "macro_f1": 0.2311265969802555,
+      "threshold": 0.87
+    },
+    {
+      "coverage": 0.14220183486238533,
+      "macro_f1": 0.19725818735719725,
+      "threshold": 0.88
+    },
+    {
+      "coverage": 0.12844036697247707,
+      "macro_f1": 0.17543859649122806,
+      "threshold": 0.89
+    },
+    {
+      "coverage": 0.11009174311926606,
+      "macro_f1": 0.15460526315789472,
+      "threshold": 0.9
+    },
+    {
+      "coverage": 0.0871559633027523,
+      "macro_f1": 0.13932367149758454,
+      "threshold": 0.91
+    }
+  ],
+  "threshold_selected_on": "validation",
+  "validation": {
+    "class_metrics": {
+      "NO_MOVEMENT": {
+        "f1": 0.8758169934640523,
+        "precision": 0.8481012658227848,
+        "recall": 0.9054054054054054,
+        "support": 74
+      },
+      "SIT_STAND": {
+        "f1": 0.6074074074074074,
+        "precision": 0.6307692307692307,
+        "recall": 0.5857142857142857,
+        "support": 70
+      },
+      "WALKING": {
+        "f1": 0.7482993197278912,
+        "precision": 0.7534246575342466,
+        "recall": 0.7432432432432432,
+        "support": 74
+      }
+    },
+    "classification_report": {
+      "NO_MOVEMENT": {
+        "f1-score": 0.8758169934640523,
+        "precision": 0.8481012658227848,
+        "recall": 0.9054054054054054,
+        "support": 74.0
+      },
+      "SIT_STAND": {
+        "f1-score": 0.6074074074074074,
+        "precision": 0.6307692307692307,
+        "recall": 0.5857142857142857,
+        "support": 70.0
+      },
+      "WALKING": {
+        "f1-score": 0.7482993197278912,
+        "precision": 0.7534246575342466,
+        "recall": 0.7432432432432432,
+        "support": 74.0
+      },
+      "macro avg": {
+        "f1-score": 0.7438412401997837,
+        "precision": 0.744098384708754,
+        "recall": 0.7447876447876448,
+        "support": 218.0
+      },
+      "micro avg": {
+        "f1-score": 0.7494252873563219,
+        "precision": 0.7511520737327189,
+        "recall": 0.7477064220183486,
+        "support": 218.0
+      },
+      "weighted avg": {
+        "f1-score": 0.7463446132785428,
+        "precision": 0.746177818725993,
+        "recall": 0.7477064220183486,
+        "support": 218.0
+      }
+    },
+    "confusion_matrix": [
+      [
+        67,
+        7,
+        0
+      ],
+      [
+        11,
+        41,
+        18
+      ],
+      [
+        1,
+        17,
+        55
+      ]
+    ],
+    "coverage": 0.9954128440366973,
+    "macro_f1": 0.7438412401997837,
+    "macro_precision": 0.744098384708754,
+    "macro_recall": 0.7447876447876448,
+    "misclassified_sessions": [],
+    "misclassified_windows": [
+      {
+        "confidence": 0.5733333333333334,
+        "expected": "SIT_STAND",
+        "predicted": "WALKING",
+        "session_id": "20260930T020339.404247Z-f68ee5ca",
+        "window_start_seconds": 7.0
+      },
+      {
+        "confidence": 0.5533333333333333,
+        "expected": "SIT_STAND",
+        "predicted": "WALKING",
+        "session_id": "20260930T020339.404247Z-f68ee5ca",
+        "window_start_seconds": 7.5
+      },
+      {
+        "confidence": 0.8233333333333334,
+        "expected": "SIT_STAND",
+        "predicted": "WALKING",
+        "session_id": "20260930T020339.404247Z-f68ee5ca",
+        "window_start_seconds": 8.5
+      },
+      {
+        "confidence": 0.5133333333333333,
+        "expected": "SIT_STAND",
+        "predicted": "WALKING",
+        "session_id": "20260930T020339.404247Z-f68ee5ca",
+        "window_start_seconds": 9.0
+      },
+      {
+        "confidence": 0.5333333333333333,
+        "expected": "SIT_STAND",
+        "predicted": "WALKING",
+        "session_id": "20260930T020339.404247Z-f68ee5ca",
+        "window_start_seconds": 10.5
+      },
+      {
+        "confidence": 0.55,
+        "expected": "SIT_STAND",
+        "predicted": "WALKING",
+        "session_id": "20260930T020339.404247Z-f68ee5ca",
+        "window_start_seconds": 11.0
+      },
+      {
+        "confidence": 0.4633333333333333,
+        "expected": "SIT_STAND",
+        "predicted": "WALKING",
+        "session_id": "20260930T020339.404247Z-f68ee5ca",
+        "window_start_seconds": 12.0
+      },
+      {
+        "confidence": 0.5033333333333333,
+        "expected": "SIT_STAND",
+        "predicted": "WALKING",
+        "session_id": "20260930T020339.404247Z-f68ee5ca",
+        "window_start_seconds": 14.0
+      },
+      {
+        "confidence": 0.8166666666666667,
+        "expected": "SIT_STAND",
+        "predicted": "WALKING",
+        "session_id": "20260930T020339.404247Z-f68ee5ca",
+        "window_start_seconds": 17.0
+      },
+      {
+        "confidence": 0.8766666666666667,
+        "expected": "SIT_STAND",
+        "predicted": "WALKING",
+        "session_id": "20260930T020339.404247Z-f68ee5ca",
+        "window_start_seconds": 17.5
+      },
+      {
+        "confidence": 0.9033333333333333,
+        "expected": "SIT_STAND",
+        "predicted": "WALKING",
+        "session_id": "20260930T020339.404247Z-f68ee5ca",
+        "window_start_seconds": 18.0
+      },
+      {
+        "confidence": 0.8666666666666667,
+        "expected": "SIT_STAND",
+        "predicted": "WALKING",
+        "session_id": "20260930T020339.404247Z-f68ee5ca",
+        "window_start_seconds": 18.5
+      },
+      {
+        "confidence": 0.8733333333333333,
+        "expected": "SIT_STAND",
+        "predicted": "WALKING",
+        "session_id": "20260930T020339.404247Z-f68ee5ca",
+        "window_start_seconds": 19.0
+      },
+      {
+        "confidence": 0.6866666666666666,
+        "expected": "SIT_STAND",
+        "predicted": "NO_MOVEMENT",
+        "session_id": "20260930T020339.404247Z-f68ee5ca",
+        "window_start_seconds": 20.0
+      },
+      {
+        "confidence": 0.4866666666666667,
+        "expected": "SIT_STAND",
+        "predicted": "NO_MOVEMENT",
+        "session_id": "20260930T020339.404247Z-f68ee5ca",
+        "window_start_seconds": 21.0
+      },
+      {
+        "confidence": 0.62,
+        "expected": "SIT_STAND",
+        "predicted": "NO_MOVEMENT",
+        "session_id": "20260930T020339.404247Z-f68ee5ca",
+        "window_start_seconds": 21.5
+      },
+      {
+        "confidence": 0.7133333333333334,
+        "expected": "SIT_STAND",
+        "predicted": "NO_MOVEMENT",
+        "session_id": "20260930T021638.133216Z-1f936fa0",
+        "window_start_seconds": 7.0
+      },
+      {
+        "confidence": 0.8066666666666666,
+        "expected": "SIT_STAND",
+        "predicted": "NO_MOVEMENT",
+        "session_id": "20260930T021638.133216Z-1f936fa0",
+        "window_start_seconds": 7.5
+      },
+      {
+        "confidence": 0.5033333333333333,
+        "expected": "SIT_STAND",
+        "predicted": "WALKING",
+        "session_id": "20260930T021638.133216Z-1f936fa0",
+        "window_start_seconds": 8.5
+      },
+      {
+        "confidence": 0.5766666666666667,
+        "expected": "SIT_STAND",
+        "predicted": "WALKING",
+        "session_id": "20260930T021638.133216Z-1f936fa0",
+        "window_start_seconds": 12.0
+      },
+      {
+        "confidence": 0.42333333333333334,
+        "expected": "SIT_STAND",
+        "predicted": "WALKING",
+        "session_id": "20260930T021638.133216Z-1f936fa0",
+        "window_start_seconds": 13.5
+      },
+      {
+        "confidence": 0.64,
+        "expected": "SIT_STAND",
+        "predicted": "NO_MOVEMENT",
+        "session_id": "20260930T021638.133216Z-1f936fa0",
+        "window_start_seconds": 14.0
+      },
+      {
+        "confidence": 0.7366666666666667,
+        "expected": "SIT_STAND",
+        "predicted": "NO_MOVEMENT",
+        "session_id": "20260930T021638.133216Z-1f936fa0",
+        "window_start_seconds": 14.5
+      },
+      {
+        "confidence": 0.8066666666666666,
+        "expected": "SIT_STAND",
+        "predicted": "NO_MOVEMENT",
+        "session_id": "20260930T021638.133216Z-1f936fa0",
+        "window_start_seconds": 15.0
+      },
+      {
+        "confidence": 0.51,
+        "expected": "SIT_STAND",
+        "predicted": "NO_MOVEMENT",
+        "session_id": "20260930T021638.133216Z-1f936fa0",
+        "window_start_seconds": 17.5
+      },
+      {
+        "confidence": 0.6466666666666666,
+        "expected": "SIT_STAND",
+        "predicted": "WALKING",
+        "session_id": "20260930T021638.133216Z-1f936fa0",
+        "window_start_seconds": 21.0
+      },
+      {
+        "confidence": 0.5766666666666667,
+        "expected": "SIT_STAND",
+        "predicted": "WALKING",
+        "session_id": "20260930T021638.133216Z-1f936fa0",
+        "window_start_seconds": 21.5
+      },
+      {
+        "confidence": 0.6366666666666667,
+        "expected": "SIT_STAND",
+        "predicted": "NO_MOVEMENT",
+        "session_id": "20260930T021638.133216Z-1f936fa0",
+        "window_start_seconds": 22.5
+      },
+      {
+        "confidence": 0.9066666666666666,
+        "expected": "SIT_STAND",
+        "predicted": "NO_MOVEMENT",
+        "session_id": "20260930T021638.133216Z-1f936fa0",
+        "window_start_seconds": 23.0
+      },
+      {
+        "confidence": 0.6766666666666666,
+        "expected": "WALKING",
+        "predicted": "NO_MOVEMENT",
+        "session_id": "20260930T022255.663467Z-9375f765",
+        "window_start_seconds": 5.5
+      },
+      {
+        "confidence": 0.44666666666666666,
+        "expected": "WALKING",
+        "predicted": "SIT_STAND",
+        "session_id": "20260930T022255.663467Z-9375f765",
+        "window_start_seconds": 6.0
+      },
+      {
+        "confidence": 0.48,
+        "expected": "WALKING",
+        "predicted": "SIT_STAND",
+        "session_id": "20260930T022255.663467Z-9375f765",
+        "window_start_seconds": 6.5
+      },
+      {
+        "confidence": 0.36333333333333334,
+        "expected": "WALKING",
+        "predicted": "UNKNOWN",
+        "session_id": "20260930T022255.663467Z-9375f765",
+        "window_start_seconds": 7.0
+      },
+      {
+        "confidence": 0.6533333333333333,
+        "expected": "WALKING",
+        "predicted": "SIT_STAND",
+        "session_id": "20260930T022255.663467Z-9375f765",
+        "window_start_seconds": 7.5
+      },
+      {
+        "confidence": 0.5633333333333334,
+        "expected": "WALKING",
+        "predicted": "SIT_STAND",
+        "session_id": "20260930T022255.663467Z-9375f765",
+        "window_start_seconds": 15.5
+      },
+      {
+        "confidence": 0.57,
+        "expected": "WALKING",
+        "predicted": "SIT_STAND",
+        "session_id": "20260930T022255.663467Z-9375f765",
+        "window_start_seconds": 16.0
+      },
+      {
+        "confidence": 0.5433333333333333,
+        "expected": "WALKING",
+        "predicted": "SIT_STAND",
+        "session_id": "20260930T022255.663467Z-9375f765",
+        "window_start_seconds": 21.5
+      },
+      {
+        "confidence": 0.64,
+        "expected": "WALKING",
+        "predicted": "SIT_STAND",
+        "session_id": "20260930T022255.663467Z-9375f765",
+        "window_start_seconds": 22.0
+      },
+      {
+        "confidence": 0.5633333333333334,
+        "expected": "WALKING",
+        "predicted": "SIT_STAND",
+        "session_id": "20260930T022255.663467Z-9375f765",
+        "window_start_seconds": 22.5
+      },
+      {
+        "confidence": 0.49666666666666665,
+        "expected": "WALKING",
+        "predicted": "SIT_STAND",
+        "session_id": "20260930T022255.663467Z-9375f765",
+        "window_start_seconds": 23.0
+      },
+      {
+        "confidence": 0.7466666666666667,
+        "expected": "WALKING",
+        "predicted": "SIT_STAND",
+        "session_id": "20260930T022628.232167Z-c3adcb3b",
+        "window_start_seconds": 5.0
+      },
+      {
+        "confidence": 0.5433333333333333,
+        "expected": "WALKING",
+        "predicted": "SIT_STAND",
+        "session_id": "20260930T022628.232167Z-c3adcb3b",
+        "window_start_seconds": 5.5
+      },
+      {
+        "confidence": 0.69,
+        "expected": "WALKING",
+        "predicted": "SIT_STAND",
+        "session_id": "20260930T022628.232167Z-c3adcb3b",
+        "window_start_seconds": 15.5
+      },
+      {
+        "confidence": 0.7033333333333334,
+        "expected": "WALKING",
+        "predicted": "SIT_STAND",
+        "session_id": "20260930T022628.232167Z-c3adcb3b",
+        "window_start_seconds": 16.5
+      },
+      {
+        "confidence": 0.7033333333333334,
+        "expected": "WALKING",
+        "predicted": "SIT_STAND",
+        "session_id": "20260930T022628.232167Z-c3adcb3b",
+        "window_start_seconds": 17.0
+      },
+      {
+        "confidence": 0.49666666666666665,
+        "expected": "WALKING",
+        "predicted": "SIT_STAND",
+        "session_id": "20260930T022628.232167Z-c3adcb3b",
+        "window_start_seconds": 18.5
+      },
+      {
+        "confidence": 0.5766666666666667,
+        "expected": "WALKING",
+        "predicted": "SIT_STAND",
+        "session_id": "20260930T022628.232167Z-c3adcb3b",
+        "window_start_seconds": 21.5
+      },
+      {
+        "confidence": 0.5466666666666666,
+        "expected": "WALKING",
+        "predicted": "SIT_STAND",
+        "session_id": "20260930T022628.232167Z-c3adcb3b",
+        "window_start_seconds": 23.0
+      },
+      {
+        "confidence": 0.49333333333333335,
+        "expected": "NO_MOVEMENT",
+        "predicted": "SIT_STAND",
+        "session_id": "20260930T023217.075558Z-e0981ec0",
+        "window_start_seconds": 5.0
+      },
+      {
+        "confidence": 0.64,
+        "expected": "NO_MOVEMENT",
+        "predicted": "SIT_STAND",
+        "session_id": "20260930T023217.075558Z-e0981ec0",
+        "window_start_seconds": 6.0
+      },
+      {
+        "confidence": 0.65,
+        "expected": "NO_MOVEMENT",
+        "predicted": "SIT_STAND",
+        "session_id": "20260930T023217.075558Z-e0981ec0",
+        "window_start_seconds": 6.5
+      },
+      {
+        "confidence": 0.6833333333333333,
+        "expected": "NO_MOVEMENT",
+        "predicted": "SIT_STAND",
+        "session_id": "20260930T023217.075558Z-e0981ec0",
+        "window_start_seconds": 7.5
+      },
+      {
+        "confidence": 0.5966666666666667,
+        "expected": "NO_MOVEMENT",
+        "predicted": "SIT_STAND",
+        "session_id": "20260930T023217.075558Z-e0981ec0",
+        "window_start_seconds": 8.0
+      },
+      {
+        "confidence": 0.6866666666666666,
+        "expected": "NO_MOVEMENT",
+        "predicted": "SIT_STAND",
+        "session_id": "20260930T023217.075558Z-e0981ec0",
+        "window_start_seconds": 16.0
+      },
+      {
+        "confidence": 0.47,
+        "expected": "NO_MOVEMENT",
+        "predicted": "SIT_STAND",
+        "session_id": "20260930T023217.075558Z-e0981ec0",
+        "window_start_seconds": 21.5
+      }
+    ],
+    "session_accuracy": 1.0,
+    "session_results": [
+      {
+        "correct": true,
+        "expected": "SIT_STAND",
+        "predicted": "SIT_STAND",
+        "session_id": "20260930T020339.404247Z-f68ee5ca",
+        "votes": {
+          "NO_MOVEMENT": 3,
+          "SIT_STAND": 17,
+          "WALKING": 13
+        }
+      },
+      {
+        "correct": true,
+        "expected": "SIT_STAND",
+        "predicted": "SIT_STAND",
+        "session_id": "20260930T021638.133216Z-1f936fa0",
+        "votes": {
+          "NO_MOVEMENT": 8,
+          "SIT_STAND": 24,
+          "WALKING": 5
+        }
+      },
+      {
+        "correct": true,
+        "expected": "WALKING",
+        "predicted": "WALKING",
+        "session_id": "20260930T022255.663467Z-9375f765",
+        "votes": {
+          "NO_MOVEMENT": 1,
+          "SIT_STAND": 9,
+          "UNKNOWN": 1,
+          "WALKING": 26
+        }
+      },
+      {
+        "correct": true,
+        "expected": "WALKING",
+        "predicted": "WALKING",
+        "session_id": "20260930T022628.232167Z-c3adcb3b",
+        "votes": {
+          "SIT_STAND": 8,
+          "WALKING": 29
+        }
+      },
+      {
+        "correct": true,
+        "expected": "NO_MOVEMENT",
+        "predicted": "NO_MOVEMENT",
+        "session_id": "20260930T023217.075558Z-e0981ec0",
+        "votes": {
+          "NO_MOVEMENT": 30,
+          "SIT_STAND": 7
+        }
+      },
+      {
+        "correct": true,
+        "expected": "NO_MOVEMENT",
+        "predicted": "NO_MOVEMENT",
+        "session_id": "20260930T023711.068647Z-6bc20f92",
+        "votes": {
+          "NO_MOVEMENT": 37
+        }
+      }
+    ],
+    "window_accuracy": 0.7477064220183486
+  }
+}

@@ -71,15 +71,16 @@ daily_report/data/output/*
 # Not included in the first server deployment
 /.vscode/
 /external/
-/firmware/
+/firmware/*
+!/firmware/esp-csi-changes.patch
 /logs/
 /notebooks/
 /report_data/
 /service/
-/tests/
 /back/data/
-/back/models/
-/back/src/
+/back/models/**
+!/back/models/**/
+!/back/models/**/*.metrics.json
 
 # Local-only root files
 /eim_config.toml

@@ -45,22 +45,30 @@ public class AngerAlarmPlaybackClient implements AlarmPlaybackPort {
 
     @Override
     public boolean isReady(String homeId) {
+        return unavailableReason(homeId) == null;
+    }
+
+    @Override
+    public String unavailableReason(String homeId) {
         try {
             String query = URLEncoder.encode(homeId, StandardCharsets.UTF_8);
             URI endpoint = properties.angerBaseUri().resolve("/api/playback/status?home_id=" + query);
             HttpRequest request = HttpRequest.newBuilder(endpoint)
                     .timeout(properties.requestTimeout()).GET().build();
             HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
-            if (response.statusCode() < 200 || response.statusCode() >= 300) return false;
+            if (response.statusCode() < 200 || response.statusCode() >= 300) return "PLAYER_OFFLINE";
             JsonNode payload = parse(response.body());
-            return payload.path("ready").asBoolean(false)
+            if (payload.path("ready").asBoolean(false)
                     && !payload.path("busy").asBoolean(true)
-                    && payload.path("ready_players").asInt(0) == 1;
+                    && payload.path("ready_players").asInt(0) == 1) return null;
+            if (payload.path("busy").asBoolean(false)) return "PLAYER_BUSY";
+            if (payload.path("connected_players").asInt(0) == 0) return "PLAYER_OFFLINE";
+            return "PLAYBACK_NOT_READY";
         } catch (InterruptedException error) {
             Thread.currentThread().interrupt();
-            return false;
+            return "PLAYER_OFFLINE";
         } catch (IOException | RuntimeException error) {
-            return false;
+            return "PLAYER_OFFLINE";
         }
     }
 

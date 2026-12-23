@@ -42,6 +42,9 @@ APPLIANCE_NAMES = {
     "REFRIGERATOR": "냉장고", "ROUTER_SET_TOP_BOX": "공유기·셋톱박스",
     "TV": "TV",
 }
+APPLIANCE_LOCATIONS = {
+    "REFRIGERATOR": "주방",
+}
 PRODUCTS = (
     ("purifier", "PURIFIER", "정수기", "dispensed_volume_l", "L"),
     ("refrigerator", "REFRIGERATOR", "냉장고", "door_open_count", "번"),
@@ -187,6 +190,62 @@ SELECT json_build_object(
     )
 )::text
 FROM emergency_care
+"""
+
+    CAREGIVERS_SQL = r"""
+SELECT json_build_object(
+    'id', c.thinq_id,
+    'name', c.caregiver_name,
+    'relationship', cm.relationship_name,
+    'phone', c.phone_number,
+    'role', cm.caregiver_role::text
+)::text
+FROM public.care_member cm
+JOIN public.caregiver c ON c.thinq_id = cm.caregiver_thinq_id
+WHERE cm.resident_thinq_id = :'home_id'
+  AND cm.caregiver_role = 'ADDITIONAL'
+ORDER BY lower(c.caregiver_name), c.thinq_id
+"""
+
+    REGISTER_CAREGIVER_SQL = r"""
+BEGIN;
+WITH resident AS (
+    SELECT thinq_id
+    FROM public.resident
+    WHERE thinq_id = :'home_id'
+), inserted_caregiver AS (
+    INSERT INTO public.caregiver (thinq_id, caregiver_name, phone_number)
+    SELECT :'caregiver_id', :'caregiver_name', :'phone_number'
+    FROM resident
+    ON CONFLICT (phone_number) DO NOTHING
+    RETURNING thinq_id, caregiver_name, phone_number
+), inserted_member AS (
+    INSERT INTO public.care_member (
+        resident_thinq_id, caregiver_thinq_id, caregiver_role, relationship_name
+    )
+    SELECT :'home_id', thinq_id, 'ADDITIONAL', :'relationship_name'
+    FROM inserted_caregiver
+    RETURNING resident_thinq_id, caregiver_thinq_id, caregiver_role, relationship_name
+), result AS (
+    SELECT CASE
+        WHEN NOT EXISTS (SELECT 1 FROM resident) THEN 'resident_not_found'
+        WHEN NOT EXISTS (SELECT 1 FROM inserted_caregiver) THEN 'duplicate_phone'
+        WHEN NOT EXISTS (SELECT 1 FROM inserted_member) THEN 'insert_failed'
+        ELSE 'inserted'
+    END AS status
+)
+SELECT json_build_object(
+    'status', result.status,
+    'guardian', CASE WHEN result.status = 'inserted' THEN json_build_object(
+        'id', :'caregiver_id',
+        'name', :'caregiver_name',
+        'relationship', :'relationship_name',
+        'phone', :'phone_number',
+        'role', 'ADDITIONAL'
+    ) ELSE NULL END
+)::text
+FROM result;
+COMMIT;
 """
 
     CAREGIVERS_SQL = r"""
@@ -402,6 +461,10 @@ def _normalize_appliances(
         appliance_id = appliance.get("appliance_id")
         if not isinstance(appliance_type, str) or not isinstance(appliance_id, str):
             raise ValueError("invalid appliance identity")
+        configured_location = appliance.get("location")
+        if configured_location is not None and not isinstance(configured_location, str):
+            raise ValueError("invalid appliance location")
+        appliance_location = configured_location or APPLIANCE_LOCATIONS.get(appliance_type)
         for event in appliance["events"]:
             if not isinstance(event, dict):
                 raise ValueError("invalid appliance event")
@@ -423,6 +486,7 @@ def _normalize_appliances(
                 "event_value": value, "event_unit": unit,
                 "appliance_id": appliance_id, "appliance_type": appliance_type,
                 "appliance_name": APPLIANCE_NAMES.get(appliance_type, "가전"),
+                "location": appliance_location,
             })
     return sorted(normalized, key=lambda item: (item["event_time"], item["event_id"]))
 
@@ -509,7 +573,10 @@ def _alarm_evidence(row: dict) -> tuple[str, int, str, str]:
 def _care_copy(subject: str, source: dict) -> tuple[str, str]:
     if subject == "식사":
         location = source.get("location")
-        return (f"{location}에서 식사를 안내했어요." if location else "식사를 안내했어요."), "식사 행동이 확인됐어요."
+        return (
+            f"{location}에서 식사를 안내했어요." if location else "식사를 안내했어요.",
+            "식사 준비 행동이 확인됐어요.",
+        )
     if subject == "휴식":
         location = source.get("location")
         return (f"{location}에서 휴식을 안내했어요." if location else "휴식을 안내했어요."), "휴식 행동이 확인됐어요."
