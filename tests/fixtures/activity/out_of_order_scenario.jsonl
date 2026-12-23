@@ -1,0 +1,6 @@
+{"at":0.0,"type":"DOOR_RAW","raw":0}
+{"at":2.0,"type":"DOOR_RAW","raw":1}
+{"at":2.5,"type":"TICK"}
+{"at":1.0,"type":"DOOR_RAW","raw":0}
+{"at":1.5,"type":"BEHAVIOR","state":"ACTIVE","confidence":0.99}
+{"at":13.0,"type":"TICK"}

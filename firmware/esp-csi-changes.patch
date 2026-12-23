@@ -1,0 +1,773 @@
+diff --git a/examples/get-started/csi_recv/README.md b/examples/get-started/csi_recv/README.md
+index f2064ed..533cca3 100644
+--- a/examples/get-started/csi_recv/README.md
++++ b/examples/get-started/csi_recv/README.md
+@@ -1 +1,31 @@
+ # CSI_RECV
++
++ESP-NOW 송신 프레임의 CSI와 GPIO4 도어 상태를 수신하는 수신기입니다. 전용 2.4 GHz
++공유기에 STA로 연결된 뒤, 공유기의 기본 채널이 11인지 확인하고 ESP-NOW 및 CSI 수집을
++시작합니다. 연결이 끊기면 같은 공유기에 자동으로 재접속합니다.
++
++## Wi-Fi 설정
++
++비밀번호를 소스나 `sdkconfig.defaults`에 기록하지 마세요. 프로젝트별 로컬
++`sdkconfig`는 Git ignore 대상입니다.
++
++```bash
++idf.py menuconfig
++```
++
++`NULBOM CSI Wi-Fi` 메뉴에서 다음 값을 입력합니다.
++
++- `2.4 GHz Wi-Fi SSID`: 전용 공유기 SSID
++- `WPA2-PSK password`: 전용 공유기 비밀번호
++
++공유기는 2.4 GHz, 기본 채널 11, 40 MHz, WPA2-PSK/AES로 설정해야 합니다.
++
++## 빌드 및 플래시
++
++```bash
++idf.py build
++idf.py -p <수신기_포트> flash monitor
++```
++
++수신기 STA MAC은 송신기와 충돌하지 않는 별도 로컬 관리 주소를 사용합니다.
++`DOOR_EVENT`와 `CSI_DATA`의 출력 형식은 변경하지 않습니다.
+diff --git a/examples/get-started/csi_recv/main/app_main.c b/examples/get-started/csi_recv/main/app_main.c
+index 4932cd2..27f6556 100644
+--- a/examples/get-started/csi_recv/main/app_main.c
++++ b/examples/get-started/csi_recv/main/app_main.c
+@@ -16,9 +16,12 @@
+ #include <string.h>
+ #include <stdlib.h>
+ 
++#include "freertos/FreeRTOS.h"
++#include "freertos/event_groups.h"
+ #include "nvs_flash.h"
+ 
+ #include "esp_mac.h"
++#include "esp_event.h"
+ #include "rom/ets_sys.h"
+ #include "esp_log.h"
+ #include "esp_wifi.h"
+@@ -40,6 +43,7 @@
+ #define CONFIG_ESP_NOW_PHYMODE           WIFI_PHY_MODE_HT40
+ #define CONFIG_ESP_NOW_RATE             WIFI_PHY_RATE_MCS0_LGI
+ #define CONFIG_FORCE_GAIN                   0
++#define WIFI_CONNECTED_BIT                  BIT0
+ 
+ #if CONFIG_IDF_TARGET_ESP32C5 || CONFIG_IDF_TARGET_ESP32C61
+ #define CSI_FORCE_LLTF                      0
+@@ -53,21 +57,100 @@
+ #define ESP_IF_WIFI_STA ESP_MAC_WIFI_STA
+ #endif
+ 
+-static const uint8_t CONFIG_CSI_SEND_MAC[] = {0x1a, 0x00, 0x00, 0x00, 0x00, 0x00};
++typedef struct __attribute__((packed)) {
++    uint32_t sequence;
++    uint8_t door_raw;
++} csi_sender_payload_t;
++
++_Static_assert(sizeof(csi_sender_payload_t) == 5,
++               "CSI sender payload must be 5 bytes");
++
++static const uint8_t CONFIG_CSI_SEND_MAC[] = {0x02, 0x00, 0x00, 0x00, 0x00, 0x01};
++static const uint8_t CONFIG_CSI_RECV_MAC[] = {0x02, 0x00, 0x00, 0x00, 0x00, 0x02};
+ static const char *TAG = "csi_recv";
++static EventGroupHandle_t s_wifi_event_group;
++
++static void wifi_event_handler(void *arg, esp_event_base_t event_base,
++                               int32_t event_id, void *event_data)
++{
++    if (event_base != WIFI_EVENT) {
++        return;
++    }
++
++    if (event_id == WIFI_EVENT_STA_CONNECTED) {
++        uint8_t primary_channel = 0;
++        wifi_second_chan_t secondary_channel = WIFI_SECOND_CHAN_NONE;
++        esp_err_t err = esp_wifi_get_channel(&primary_channel, &secondary_channel);
++
++        if (err != ESP_OK) {
++            ESP_LOGE(TAG, "Unable to read the connected AP channel: %s",
++                     esp_err_to_name(err));
++            ESP_ERROR_CHECK(esp_wifi_disconnect());
++            return;
++        }
++
++        if (primary_channel != CONFIG_LESS_INTERFERENCE_CHANNEL) {
++            ESP_LOGE(TAG, "AP channel is %u; expected channel %u. Reconnecting",
++                     primary_channel, CONFIG_LESS_INTERFERENCE_CHANNEL);
++            ESP_ERROR_CHECK(esp_wifi_disconnect());
++            return;
++        }
++
++        ESP_LOGI(TAG, "Wi-Fi connected on channel %u (secondary=%d)",
++                 primary_channel, secondary_channel);
++        xEventGroupSetBits(s_wifi_event_group, WIFI_CONNECTED_BIT);
++    } else if (event_id == WIFI_EVENT_STA_DISCONNECTED) {
++        const wifi_event_sta_disconnected_t *event = event_data;
++        xEventGroupClearBits(s_wifi_event_group, WIFI_CONNECTED_BIT);
++        ESP_LOGW(TAG, "Wi-Fi disconnected (reason=%u); reconnecting",
++                 event ? event->reason : 0);
++
++        esp_err_t err = esp_wifi_connect();
++        if (err != ESP_OK) {
++            ESP_LOGE(TAG, "Wi-Fi reconnect request failed: %s",
++                     esp_err_to_name(err));
++        }
++    }
++}
+ 
+ static void wifi_init()
+ {
+-    ESP_ERROR_CHECK(esp_event_loop_create_default());
+     ESP_ERROR_CHECK(esp_netif_init());
++    ESP_ERROR_CHECK(esp_event_loop_create_default());
++    ESP_ERROR_CHECK(esp_netif_create_default_wifi_sta() ? ESP_OK : ESP_FAIL);
++
++    s_wifi_event_group = xEventGroupCreate();
++    ESP_ERROR_CHECK(s_wifi_event_group ? ESP_OK : ESP_ERR_NO_MEM);
++
+     wifi_init_config_t cfg = WIFI_INIT_CONFIG_DEFAULT();
+     ESP_ERROR_CHECK(esp_wifi_init(&cfg));
+-    ESP_ERROR_CHECK(esp_wifi_set_mode(WIFI_MODE_STA));
+     ESP_ERROR_CHECK(esp_wifi_set_storage(WIFI_STORAGE_RAM));
++    ESP_ERROR_CHECK(esp_wifi_set_mode(WIFI_MODE_STA));
++
++    size_t ssid_length = strlen(CONFIG_CSI_WIFI_SSID);
++    size_t password_length = strlen(CONFIG_CSI_WIFI_PASSWORD);
++    if (ssid_length == 0 || password_length < 8 || password_length > 63) {
++        ESP_LOGE(TAG, "Configure a Wi-Fi SSID and a valid WPA2-PSK in menuconfig");
++        ESP_ERROR_CHECK(ESP_ERR_INVALID_ARG);
++    }
++
++    wifi_config_t wifi_config = {0};
++    strlcpy((char *)wifi_config.sta.ssid, CONFIG_CSI_WIFI_SSID,
++            sizeof(wifi_config.sta.ssid));
++    strlcpy((char *)wifi_config.sta.password, CONFIG_CSI_WIFI_PASSWORD,
++            sizeof(wifi_config.sta.password));
++    wifi_config.sta.threshold.authmode = WIFI_AUTH_WPA2_PSK;
++    wifi_config.sta.pmf_cfg.capable = true;
++    wifi_config.sta.pmf_cfg.required = false;
++
++    ESP_ERROR_CHECK(esp_wifi_set_config(WIFI_IF_STA, &wifi_config));
++    ESP_ERROR_CHECK(esp_wifi_set_mac(WIFI_IF_STA, CONFIG_CSI_RECV_MAC));
++    ESP_ERROR_CHECK(esp_event_handler_register(WIFI_EVENT, ESP_EVENT_ANY_ID,
++                                               wifi_event_handler, NULL));
+ 
+ #if CONFIG_IDF_TARGET_ESP32C5
+     ESP_ERROR_CHECK(esp_wifi_start());
+-    esp_wifi_set_band_mode(CONFIG_WIFI_BAND_MODE);
++    ESP_ERROR_CHECK(esp_wifi_set_band_mode(CONFIG_WIFI_BAND_MODE));
+     wifi_protocols_t protocols = {
+         .ghz_2g = CONFIG_WIFI_2G_PROTOCOL,
+         .ghz_5g = CONFIG_WIFI_5G_PROTOCOL
+@@ -80,7 +163,7 @@ static void wifi_init()
+     ESP_ERROR_CHECK(esp_wifi_set_bandwidths(ESP_IF_WIFI_STA, &bandwidth));
+ #elif (CONFIG_IDF_TARGET_ESP32C6 && ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL(5, 4, 0)) || CONFIG_IDF_TARGET_ESP32C61
+     ESP_ERROR_CHECK(esp_wifi_start());
+-    esp_wifi_set_band_mode(CONFIG_WIFI_BAND_MODE);
++    ESP_ERROR_CHECK(esp_wifi_set_band_mode(CONFIG_WIFI_BAND_MODE));
+     wifi_protocols_t protocols = {
+         .ghz_2g = CONFIG_WIFI_2G_PROTOCOL,
+     };
+@@ -95,28 +178,10 @@ static void wifi_init()
+ #endif
+ 
+     ESP_ERROR_CHECK(esp_wifi_set_ps(WIFI_PS_NONE));
+-#if CONFIG_IDF_TARGET_ESP32C5
+-    if ((CONFIG_WIFI_BAND_MODE == WIFI_BAND_MODE_2G_ONLY && CONFIG_WIFI_2G_BANDWIDTHS == WIFI_BW_HT20)
+-            || (CONFIG_WIFI_BAND_MODE == WIFI_BAND_MODE_5G_ONLY && CONFIG_WIFI_5G_BANDWIDTHS == WIFI_BW_HT20)) {
+-        ESP_ERROR_CHECK(esp_wifi_set_channel(CONFIG_LESS_INTERFERENCE_CHANNEL, WIFI_SECOND_CHAN_NONE));
+-    } else {
+-        ESP_ERROR_CHECK(esp_wifi_set_channel(CONFIG_LESS_INTERFERENCE_CHANNEL, WIFI_SECOND_CHAN_BELOW));
+-    }
+-#elif (CONFIG_IDF_TARGET_ESP32C6 && ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL(5, 4, 0)) || CONFIG_IDF_TARGET_ESP32C61
+-    if (CONFIG_WIFI_BAND_MODE == WIFI_BAND_MODE_2G_ONLY && CONFIG_WIFI_2G_BANDWIDTHS == WIFI_BW_HT20) {
+-        ESP_ERROR_CHECK(esp_wifi_set_channel(CONFIG_LESS_INTERFERENCE_CHANNEL, WIFI_SECOND_CHAN_NONE));
+-    } else {
+-        ESP_ERROR_CHECK(esp_wifi_set_channel(CONFIG_LESS_INTERFERENCE_CHANNEL, WIFI_SECOND_CHAN_BELOW));
+-    }
+-#else
+-    if (CONFIG_WIFI_BANDWIDTH == WIFI_BW_HT20) {
+-        ESP_ERROR_CHECK(esp_wifi_set_channel(CONFIG_LESS_INTERFERENCE_CHANNEL, WIFI_SECOND_CHAN_NONE));
+-    } else {
+-        ESP_ERROR_CHECK(esp_wifi_set_channel(CONFIG_LESS_INTERFERENCE_CHANNEL, WIFI_SECOND_CHAN_BELOW));
+-    }
+-#endif
++    ESP_ERROR_CHECK(esp_wifi_connect());
+ 
+-    ESP_ERROR_CHECK(esp_wifi_set_mac(WIFI_IF_STA, CONFIG_CSI_SEND_MAC));
++    xEventGroupWaitBits(s_wifi_event_group, WIFI_CONNECTED_BIT,
++                        pdFALSE, pdTRUE, portMAX_DELAY);
+ }
+ 
+ static void wifi_esp_now_init(esp_now_peer_info_t peer)
+@@ -164,48 +229,83 @@ static void wifi_csi_rx_cb(void *ctx, wifi_csi_info_t *info)
+ #endif
+     }
+     esp_csi_gain_ctrl_get_gain_compensation(&compensate_gain, agc_gain, fft_gain);
+-    ESP_LOGI(TAG, "compensate_gain %f, agc_gain %d, fft_gain %d", compensate_gain, agc_gain, fft_gain);
++    ESP_LOGD(TAG, "compensate_gain %f, agc_gain %d, fft_gain %d", compensate_gain, agc_gain, fft_gain);
+ #endif
+ 
+-    uint32_t rx_id = *(uint32_t *)(info->payload + 15);
++    if (!info->payload ||
++    rx_ctrl->sig_len < 15 + sizeof(csi_sender_payload_t)) {
++    return;
++}
++
++csi_sender_payload_t sender_payload;
++memcpy(&sender_payload, info->payload + 15, sizeof(sender_payload));
++
++uint32_t rx_id = sender_payload.sequence;
++uint8_t door_raw = sender_payload.door_raw ? 1 : 0;
++
++static int s_door_initialized = 0;
++static uint8_t s_last_door_raw = 0;
++
++if (!s_door_initialized || door_raw != s_last_door_raw) {
++    s_door_initialized = 1;
++    s_last_door_raw = door_raw;
++
++    flockfile(stdout);
++    printf("DOOR_EVENT,%lu,%u\n",
++           (unsigned long)rx_ctrl->timestamp,
++           (unsigned int)door_raw);
++    fflush(stdout);
++    funlockfile(stdout);
++}
++
+ #if CONFIG_IDF_TARGET_ESP32C5 || CONFIG_IDF_TARGET_ESP32C6 || CONFIG_IDF_TARGET_ESP32C61
+     if (!s_count) {
+         ESP_LOGI(TAG, "================ CSI RECV ================");
+-        ets_printf("type,seq,mac,rssi,rate,noise_floor,fft_gain,agc_gain,channel,local_timestamp,sig_len,rx_format,len,first_word,data\n");
++        flockfile(stdout);
++        printf("type,seq,mac,rssi,rate,noise_floor,fft_gain,agc_gain,channel,local_timestamp,sig_len,rx_format,len,first_word,data\n");
++        fflush(stdout);
++        funlockfile(stdout);
+     }
+ 
+-    ets_printf("CSI_DATA,%d," MACSTR ",%d,%d,%d,%d,%d,%d,%d,%d,%d",
+-               rx_id, MAC2STR(info->mac), rx_ctrl->rssi, rx_ctrl->rate,
+-               rx_ctrl->noise_floor, fft_gain, agc_gain,  rx_ctrl->channel,
+-               rx_ctrl->timestamp, rx_ctrl->sig_len, rx_ctrl->cur_bb_format);
++    flockfile(stdout);
++    printf("CSI_DATA,%lu," MACSTR ",%d,%d,%d,%d,%d,%d,%d,%d,%d",
++           (unsigned long)rx_id, MAC2STR(info->mac), rx_ctrl->rssi, rx_ctrl->rate,
++           rx_ctrl->noise_floor, fft_gain, agc_gain,  rx_ctrl->channel,
++           rx_ctrl->timestamp, rx_ctrl->sig_len, rx_ctrl->cur_bb_format);
+ #else
+     if (!s_count) {
+         ESP_LOGI(TAG, "================ CSI RECV ================");
+-        ets_printf("type,id,mac,rssi,rate,sig_mode,mcs,bandwidth,smoothing,not_sounding,aggregation,stbc,fec_coding,sgi,noise_floor,ampdu_cnt,channel,secondary_channel,local_timestamp,ant,sig_len,rx_format,len,first_word,data\n");
++        flockfile(stdout);
++        printf("type,id,mac,rssi,rate,sig_mode,mcs,bandwidth,smoothing,not_sounding,aggregation,stbc,fec_coding,sgi,noise_floor,ampdu_cnt,channel,secondary_channel,local_timestamp,ant,sig_len,rx_format,len,first_word,data\n");
++        fflush(stdout);
++        funlockfile(stdout);
+     }
+ 
+-    ets_printf("CSI_DATA,%d," MACSTR ",%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d",
+-               rx_id, MAC2STR(info->mac), rx_ctrl->rssi, rx_ctrl->rate, rx_ctrl->sig_mode,
+-               rx_ctrl->mcs, rx_ctrl->cwb, rx_ctrl->smoothing, rx_ctrl->not_sounding,
+-               rx_ctrl->aggregation, rx_ctrl->stbc, rx_ctrl->fec_coding, rx_ctrl->sgi,
+-               rx_ctrl->noise_floor, rx_ctrl->ampdu_cnt, rx_ctrl->channel, rx_ctrl->secondary_channel,
+-               rx_ctrl->timestamp, rx_ctrl->ant, rx_ctrl->sig_len, rx_ctrl->sig_mode);
++    flockfile(stdout);
++    printf("CSI_DATA,%lu," MACSTR ",%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d",
++           (unsigned long)rx_id, MAC2STR(info->mac), rx_ctrl->rssi, rx_ctrl->rate, rx_ctrl->sig_mode,
++           rx_ctrl->mcs, rx_ctrl->cwb, rx_ctrl->smoothing, rx_ctrl->not_sounding,
++           rx_ctrl->aggregation, rx_ctrl->stbc, rx_ctrl->fec_coding, rx_ctrl->sgi,
++           rx_ctrl->noise_floor, rx_ctrl->ampdu_cnt, rx_ctrl->channel, rx_ctrl->secondary_channel,
++           rx_ctrl->timestamp, rx_ctrl->ant, rx_ctrl->sig_len, rx_ctrl->sig_mode);
+ 
+ #endif
+ #if (CONFIG_IDF_TARGET_ESP32C5 || CONFIG_IDF_TARGET_ESP32C61) && CSI_FORCE_LLTF
+     int16_t csi = ((int16_t)(((((uint16_t)info->buf[1]) << 8) | info->buf[0]) << 4) >> 4);
+-    ets_printf(",%d,%d,\"[%d", (info->len - 2) / 2, info->first_word_invalid, (int16_t)(compensate_gain * csi));
++    printf(",%d,%d,\"[%d", (info->len - 2) / 2, info->first_word_invalid, (int16_t)(compensate_gain * csi));
+     for (int i = 2; i < (info->len - 2); i += 2) {
+         csi = ((int16_t)(((((uint16_t)info->buf[i + 1]) << 8) | info->buf[i]) << 4) >> 4);
+-        ets_printf(",%d", (int16_t)(compensate_gain * csi));
++        printf(",%d", (int16_t)(compensate_gain * csi));
+     }
+ #else
+-    ets_printf(",%d,%d,\"[%d", info->len, info->first_word_invalid, (int16_t)(compensate_gain * info->buf[0]));
++    printf(",%d,%d,\"[%d", info->len, info->first_word_invalid, (int16_t)(compensate_gain * info->buf[0]));
+     for (int i = 1; i < info->len; i++) {
+-        ets_printf(",%d", (int16_t)(compensate_gain * info->buf[i]));
++        printf(",%d", (int16_t)(compensate_gain * info->buf[i]));
+     }
+ #endif
+-    ets_printf("]\"\n");
++    printf("]\"\n");
++    fflush(stdout);
++    funlockfile(stdout);
+     s_count++;
+ }
+ 
+@@ -249,8 +349,8 @@ static void wifi_csi_init()
+ #else
+     wifi_csi_config_t csi_config = {
+         .lltf_en           = true,
+-        .htltf_en          = true,
+-        .stbc_htltf2_en    = true,
++        .htltf_en          = false,
++        .stbc_htltf2_en    = false,
+         .ltf_merge_en      = true,
+         .channel_filter_en = true,
+         .manu_scale        = false,
+diff --git a/examples/get-started/csi_recv/sdkconfig.defaults b/examples/get-started/csi_recv/sdkconfig.defaults
+index c4e654d..04513bb 100644
+--- a/examples/get-started/csi_recv/sdkconfig.defaults
++++ b/examples/get-started/csi_recv/sdkconfig.defaults
+@@ -3,7 +3,7 @@
+ #
+ CONFIG_PARTITION_TABLE_OFFSET=0xa000
+ CONFIG_ESP_CONSOLE_UART_CUSTOM=y
+-CONFIG_ESP_CONSOLE_UART_BAUDRATE=921600
++CONFIG_ESP_CONSOLE_UART_BAUDRATE=115200
+ CONFIG_ESP_TASK_WDT_TIMEOUT_S=30
+ CONFIG_ESP_WIFI_DYNAMIC_RX_BUFFER_NUM=128
+ CONFIG_ESP_WIFI_CSI_ENABLED=y
+diff --git a/examples/get-started/csi_recv_router/main/app_main.c b/examples/get-started/csi_recv_router/main/app_main.c
+index 128f7e8..cb82ba6 100644
+--- a/examples/get-started/csi_recv_router/main/app_main.c
++++ b/examples/get-started/csi_recv_router/main/app_main.c
+@@ -21,7 +21,6 @@
+ #include "nvs_flash.h"
+ 
+ #include "esp_mac.h"
+-#include "rom/ets_sys.h"
+ #include "esp_log.h"
+ #include "esp_wifi.h"
+ #include "esp_netif.h"
+@@ -35,7 +34,7 @@
+ #include "protocol_examples_common.h"
+ #include "esp_csi_gain_ctrl.h"
+ 
+-#define CONFIG_SEND_FREQUENCY      100
++#define CONFIG_SEND_FREQUENCY      10
+ #if CONFIG_IDF_TARGET_ESP32C5 || CONFIG_IDF_TARGET_ESP32C61
+ #define CSI_FORCE_LLTF                      0
+ #endif
+@@ -87,41 +86,51 @@ static void wifi_csi_rx_cb(void *ctx, wifi_csi_info_t *info)
+ #if CONFIG_IDF_TARGET_ESP32C5 || CONFIG_IDF_TARGET_ESP32C6 || CONFIG_IDF_TARGET_ESP32C61
+     if (!s_count) {
+         ESP_LOGI(TAG, "================ CSI RECV ================");
+-        ets_printf("type,seq,mac,rssi,rate,noise_floor,fft_gain,agc_gain,channel,local_timestamp,sig_len,rx_format,len,first_word,data\n");
++        flockfile(stdout);
++        printf("type,seq,mac,rssi,rate,noise_floor,fft_gain,agc_gain,channel,local_timestamp,sig_len,rx_format,len,first_word,data\n");
++        fflush(stdout);
++        funlockfile(stdout);
+     }
+-    ets_printf("CSI_DATA,%d," MACSTR ",%d,%d,%d,%d,%d,%d,%d,%d,%d",
+-               s_count, MAC2STR(info->mac), rx_ctrl->rssi, rx_ctrl->rate,
+-               rx_ctrl->noise_floor, fft_gain, agc_gain, rx_ctrl->channel,
+-               rx_ctrl->timestamp, rx_ctrl->sig_len, rx_ctrl->cur_bb_format);
++    flockfile(stdout);
++    printf("CSI_DATA,%d," MACSTR ",%d,%d,%d,%d,%d,%d,%d,%d,%d",
++           s_count, MAC2STR(info->mac), rx_ctrl->rssi, rx_ctrl->rate,
++           rx_ctrl->noise_floor, fft_gain, agc_gain, rx_ctrl->channel,
++           rx_ctrl->timestamp, rx_ctrl->sig_len, rx_ctrl->cur_bb_format);
+ #else
+     if (!s_count) {
+         ESP_LOGI(TAG, "================ CSI RECV ================");
+-        ets_printf("type,id,mac,rssi,rate,sig_mode,mcs,bandwidth,smoothing,not_sounding,aggregation,stbc,fec_coding,sgi,noise_floor,ampdu_cnt,channel,secondary_channel,local_timestamp,ant,sig_len,rx_format,len,first_word,data\n");
++        flockfile(stdout);
++        printf("type,id,mac,rssi,rate,sig_mode,mcs,bandwidth,smoothing,not_sounding,aggregation,stbc,fec_coding,sgi,noise_floor,ampdu_cnt,channel,secondary_channel,local_timestamp,ant,sig_len,rx_format,len,first_word,data\n");
++        fflush(stdout);
++        funlockfile(stdout);
+     }
+-    ets_printf("CSI_DATA,%d," MACSTR ",%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d",
+-               s_count, MAC2STR(info->mac), rx_ctrl->rssi, rx_ctrl->rate, rx_ctrl->sig_mode,
+-               rx_ctrl->mcs, rx_ctrl->cwb, rx_ctrl->smoothing, rx_ctrl->not_sounding,
+-               rx_ctrl->aggregation, rx_ctrl->stbc, rx_ctrl->fec_coding, rx_ctrl->sgi,
+-               rx_ctrl->noise_floor, rx_ctrl->ampdu_cnt, rx_ctrl->channel, rx_ctrl->secondary_channel,
+-               rx_ctrl->timestamp, rx_ctrl->ant, rx_ctrl->sig_len, rx_ctrl->sig_mode);
++    flockfile(stdout);
++    printf("CSI_DATA,%d," MACSTR ",%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d",
++           s_count, MAC2STR(info->mac), rx_ctrl->rssi, rx_ctrl->rate, rx_ctrl->sig_mode,
++           rx_ctrl->mcs, rx_ctrl->cwb, rx_ctrl->smoothing, rx_ctrl->not_sounding,
++           rx_ctrl->aggregation, rx_ctrl->stbc, rx_ctrl->fec_coding, rx_ctrl->sgi,
++           rx_ctrl->noise_floor, rx_ctrl->ampdu_cnt, rx_ctrl->channel, rx_ctrl->secondary_channel,
++           rx_ctrl->timestamp, rx_ctrl->ant, rx_ctrl->sig_len, rx_ctrl->sig_mode);
+ #endif
+ 
+ #if (CONFIG_IDF_TARGET_ESP32C5 || CONFIG_IDF_TARGET_ESP32C61) && CSI_FORCE_LLTF
+ 
+     int16_t csi = ((int16_t)(((((uint16_t)info->buf[1]) << 8) | info->buf[0]) << 4) >> 4);
+-    ets_printf(",%d,%d,\"[%d", (info->len - 2) / 2, info->first_word_invalid, (int16_t)(compensate_gain * csi));
++    printf(",%d,%d,\"[%d", (info->len - 2) / 2, info->first_word_invalid, (int16_t)(compensate_gain * csi));
+     for (int i = 2; i < (info->len - 2); i += 2) {
+         csi = ((int16_t)(((((uint16_t)info->buf[i + 1]) << 8) | info->buf[i]) << 4) >> 4);
+-        ets_printf(",%d", (int16_t)(compensate_gain * csi));
++        printf(",%d", (int16_t)(compensate_gain * csi));
+     }
+ 
+ #else
+-    ets_printf(",%d,%d,\"[%d", info->len, info->first_word_invalid, (int16_t)(compensate_gain * info->buf[0]));
++    printf(",%d,%d,\"[%d", info->len, info->first_word_invalid, (int16_t)(compensate_gain * info->buf[0]));
+     for (int i = 1; i < info->len; i++) {
+-        ets_printf(",%d", (int16_t)(compensate_gain * info->buf[i]));
++        printf(",%d", (int16_t)(compensate_gain * info->buf[i]));
+     }
+ #endif
+-    ets_printf("]\"\n");
++    printf("]\"\n");
++    fflush(stdout);
++    funlockfile(stdout);
+     s_count++;
+ }
+ 
+diff --git a/examples/get-started/csi_recv_router/sdkconfig.defaults b/examples/get-started/csi_recv_router/sdkconfig.defaults
+index fc9a834..dca85f2 100644
+--- a/examples/get-started/csi_recv_router/sdkconfig.defaults
++++ b/examples/get-started/csi_recv_router/sdkconfig.defaults
+@@ -11,12 +11,11 @@ CONFIG_ESP32_WIFI_DYNAMIC_RX_BUFFER_NUM=128
+ CONFIG_ESP_CONSOLE_UART_CUSTOM=y
+ CONFIG_ESP_CONSOLE_UART=y
+ CONFIG_ESP_CONSOLE_UART_NUM=0
+-CONFIG_CONSOLE_UART_BAUDRATE=921600
++CONFIG_ESP_CONSOLE_UART_BAUDRATE=115200
+ 
+ CONFIG_ESP_TASK_WDT_TIMEOUT_S=30
+ 
+-CONFIG_ESPTOOLPY_MONITOR_BAUD_921600B=y
+-CONFIG_ESPTOOLPY_MONITOR_BAUD=921600
++CONFIG_ESPTOOLPY_MONITOR_BAUD=115200
+ 
+ 
+ #
+diff --git a/examples/get-started/csi_send/README.md b/examples/get-started/csi_send/README.md
+index d22214e..3b50b28 100644
+--- a/examples/get-started/csi_send/README.md
++++ b/examples/get-started/csi_send/README.md
+@@ -1 +1,31 @@
+ # CSI_SEND
++
++GPIO4 도어 센서를 읽어 10 Hz로 ESP-NOW 브로드캐스트하는 송신기입니다. 전용 2.4 GHz
++공유기에 STA로 연결된 뒤, 공유기의 기본 채널이 11인지 확인하고 송신을 시작합니다.
++연결이 끊기면 같은 공유기에 자동으로 재접속합니다.
++
++## Wi-Fi 설정
++
++비밀번호를 소스나 `sdkconfig.defaults`에 기록하지 마세요. 프로젝트별 로컬
++`sdkconfig`는 Git ignore 대상입니다.
++
++```bash
++idf.py menuconfig
++```
++
++`NULBOM CSI Wi-Fi` 메뉴에서 다음 값을 입력합니다.
++
++- `2.4 GHz Wi-Fi SSID`: 전용 공유기 SSID
++- `WPA2-PSK password`: 전용 공유기 비밀번호
++
++공유기는 2.4 GHz, 기본 채널 11, 40 MHz, WPA2-PSK/AES로 설정해야 합니다.
++
++## 빌드 및 플래시
++
++```bash
++idf.py build
++idf.py -p <송신기_포트> flash monitor
++```
++
++송신기 STA MAC은 수신기와 충돌하지 않는 로컬 관리 주소를 사용합니다. GPIO4 입력,
++5바이트 페이로드와 10 Hz 전송 주기는 기존 동작을 유지합니다.
+diff --git a/examples/get-started/csi_send/main/app_main.c b/examples/get-started/csi_send/main/app_main.c
+index e26ee5b..8250c45 100644
+--- a/examples/get-started/csi_send/main/app_main.c
++++ b/examples/get-started/csi_send/main/app_main.c
+@@ -16,13 +16,17 @@
+ #include <stdlib.h>
+ #include <unistd.h>
+ 
++#include "freertos/FreeRTOS.h"
++#include "freertos/event_groups.h"
+ #include "nvs_flash.h"
+ 
+ #include "esp_mac.h"
++#include "esp_event.h"
+ #include "esp_log.h"
+ #include "esp_wifi.h"
+ #include "esp_netif.h"
+ #include "esp_now.h"
++#include "driver/gpio.h"
+ 
+ #define CONFIG_LESS_INTERFERENCE_CHANNEL   11
+ 
+@@ -38,29 +42,122 @@
+ 
+ #define CONFIG_ESP_NOW_PHYMODE           WIFI_PHY_MODE_HT40
+ #define CONFIG_ESP_NOW_RATE             WIFI_PHY_RATE_MCS0_LGI
+-#define CONFIG_SEND_FREQUENCY               100
++#define CONFIG_SEND_FREQUENCY 10
++#define DOOR_SENSOR_GPIO       GPIO_NUM_4
++#define DOOR_DEBOUNCE_SAMPLES  3
++#define WIFI_CONNECTED_BIT     BIT0
++
++typedef struct __attribute__((packed)) {
++    uint32_t sequence;
++    uint8_t door_raw;
++} csi_sender_payload_t;
++
++_Static_assert(sizeof(csi_sender_payload_t) == 5,
++               "CSI sender payload must be 5 bytes");
++
++static void door_sensor_init(void)
++{
++    gpio_config_t io_config = {
++        .pin_bit_mask = 1ULL << DOOR_SENSOR_GPIO,
++        .mode = GPIO_MODE_INPUT,
++        .pull_up_en = GPIO_PULLUP_ENABLE,
++        .pull_down_en = GPIO_PULLDOWN_DISABLE,
++        .intr_type = GPIO_INTR_DISABLE,
++    };
++
++    ESP_ERROR_CHECK(gpio_config(&io_config));
++}
+ 
+ #if ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL(6, 0, 0)
+ #define ESP_IF_WIFI_STA ESP_MAC_WIFI_STA
+ #endif
+ 
+-static const uint8_t CONFIG_CSI_SEND_MAC[] = {0x1a, 0x00, 0x00, 0x00, 0x00, 0x00};
++static const uint8_t CONFIG_CSI_SEND_MAC[] = {0x02, 0x00, 0x00, 0x00, 0x00, 0x01};
+ static const char *TAG = "csi_send";
++static EventGroupHandle_t s_wifi_event_group;
++
++static void wifi_event_handler(void *arg, esp_event_base_t event_base,
++                               int32_t event_id, void *event_data)
++{
++    if (event_base != WIFI_EVENT) {
++        return;
++    }
++
++    if (event_id == WIFI_EVENT_STA_CONNECTED) {
++        uint8_t primary_channel = 0;
++        wifi_second_chan_t secondary_channel = WIFI_SECOND_CHAN_NONE;
++        esp_err_t err = esp_wifi_get_channel(&primary_channel, &secondary_channel);
++
++        if (err != ESP_OK) {
++            ESP_LOGE(TAG, "Unable to read the connected AP channel: %s",
++                     esp_err_to_name(err));
++            ESP_ERROR_CHECK(esp_wifi_disconnect());
++            return;
++        }
++
++        if (primary_channel != CONFIG_LESS_INTERFERENCE_CHANNEL) {
++            ESP_LOGE(TAG, "AP channel is %u; expected channel %u. Reconnecting",
++                     primary_channel, CONFIG_LESS_INTERFERENCE_CHANNEL);
++            ESP_ERROR_CHECK(esp_wifi_disconnect());
++            return;
++        }
++
++        ESP_LOGI(TAG, "Wi-Fi connected on channel %u (secondary=%d)",
++                 primary_channel, secondary_channel);
++        xEventGroupSetBits(s_wifi_event_group, WIFI_CONNECTED_BIT);
++    } else if (event_id == WIFI_EVENT_STA_DISCONNECTED) {
++        const wifi_event_sta_disconnected_t *event = event_data;
++        xEventGroupClearBits(s_wifi_event_group, WIFI_CONNECTED_BIT);
++        ESP_LOGW(TAG, "Wi-Fi disconnected (reason=%u); reconnecting",
++                 event ? event->reason : 0);
++
++        esp_err_t err = esp_wifi_connect();
++        if (err != ESP_OK) {
++            ESP_LOGE(TAG, "Wi-Fi reconnect request failed: %s",
++                     esp_err_to_name(err));
++        }
++    }
++}
+ 
+ static void wifi_init()
+ {
++    ESP_ERROR_CHECK(esp_netif_init());
+     ESP_ERROR_CHECK(esp_event_loop_create_default());
++    ESP_ERROR_CHECK(esp_netif_create_default_wifi_sta() ? ESP_OK : ESP_FAIL);
++
++    s_wifi_event_group = xEventGroupCreate();
++    ESP_ERROR_CHECK(s_wifi_event_group ? ESP_OK : ESP_ERR_NO_MEM);
+ 
+-    ESP_ERROR_CHECK(esp_netif_init());
+     wifi_init_config_t cfg = WIFI_INIT_CONFIG_DEFAULT();
+     ESP_ERROR_CHECK(esp_wifi_init(&cfg));
+ 
+-    ESP_ERROR_CHECK(esp_wifi_set_mode(WIFI_MODE_STA));
+     ESP_ERROR_CHECK(esp_wifi_set_storage(WIFI_STORAGE_RAM));
++    ESP_ERROR_CHECK(esp_wifi_set_mode(WIFI_MODE_STA));
++
++    size_t ssid_length = strlen(CONFIG_CSI_WIFI_SSID);
++    size_t password_length = strlen(CONFIG_CSI_WIFI_PASSWORD);
++    if (ssid_length == 0 || password_length < 8 || password_length > 63) {
++        ESP_LOGE(TAG, "Configure a Wi-Fi SSID and a valid WPA2-PSK in menuconfig");
++        ESP_ERROR_CHECK(ESP_ERR_INVALID_ARG);
++    }
++
++    wifi_config_t wifi_config = {0};
++    strlcpy((char *)wifi_config.sta.ssid, CONFIG_CSI_WIFI_SSID,
++            sizeof(wifi_config.sta.ssid));
++    strlcpy((char *)wifi_config.sta.password, CONFIG_CSI_WIFI_PASSWORD,
++            sizeof(wifi_config.sta.password));
++    wifi_config.sta.threshold.authmode = WIFI_AUTH_WPA2_PSK;
++    wifi_config.sta.pmf_cfg.capable = true;
++    wifi_config.sta.pmf_cfg.required = false;
++
++    ESP_ERROR_CHECK(esp_wifi_set_config(WIFI_IF_STA, &wifi_config));
++    ESP_ERROR_CHECK(esp_wifi_set_mac(WIFI_IF_STA, CONFIG_CSI_SEND_MAC));
++    ESP_ERROR_CHECK(esp_event_handler_register(WIFI_EVENT, ESP_EVENT_ANY_ID,
++                                               wifi_event_handler, NULL));
+ 
+ #if CONFIG_IDF_TARGET_ESP32C5
+     ESP_ERROR_CHECK(esp_wifi_start());
+-    esp_wifi_set_band_mode(CONFIG_WIFI_BAND_MODE);
++    ESP_ERROR_CHECK(esp_wifi_set_band_mode(CONFIG_WIFI_BAND_MODE));
+     wifi_protocols_t protocols = {
+         .ghz_2g = CONFIG_WIFI_2G_PROTOCOL,
+         .ghz_5g = CONFIG_WIFI_5G_PROTOCOL
+@@ -73,7 +170,7 @@ static void wifi_init()
+     ESP_ERROR_CHECK(esp_wifi_set_bandwidths(ESP_IF_WIFI_STA, &bandwidth));
+ #elif (CONFIG_IDF_TARGET_ESP32C6 && ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL(5, 4, 0)) || CONFIG_IDF_TARGET_ESP32C61
+     ESP_ERROR_CHECK(esp_wifi_start());
+-    esp_wifi_set_band_mode(CONFIG_WIFI_BAND_MODE);
++    ESP_ERROR_CHECK(esp_wifi_set_band_mode(CONFIG_WIFI_BAND_MODE));
+     wifi_protocols_t protocols = {
+         .ghz_2g = CONFIG_WIFI_2G_PROTOCOL,
+     };
+@@ -89,27 +186,10 @@ static void wifi_init()
+ #endif
+ 
+     ESP_ERROR_CHECK(esp_wifi_set_ps(WIFI_PS_NONE));
+-#if CONFIG_IDF_TARGET_ESP32C5
+-    if ((CONFIG_WIFI_BAND_MODE == WIFI_BAND_MODE_2G_ONLY && CONFIG_WIFI_2G_BANDWIDTHS == WIFI_BW_HT20)
+-            || (CONFIG_WIFI_BAND_MODE == WIFI_BAND_MODE_5G_ONLY && CONFIG_WIFI_5G_BANDWIDTHS == WIFI_BW_HT20)) {
+-        ESP_ERROR_CHECK(esp_wifi_set_channel(CONFIG_LESS_INTERFERENCE_CHANNEL, WIFI_SECOND_CHAN_NONE));
+-    } else {
+-        ESP_ERROR_CHECK(esp_wifi_set_channel(CONFIG_LESS_INTERFERENCE_CHANNEL, WIFI_SECOND_CHAN_BELOW));
+-    }
+-#elif (CONFIG_IDF_TARGET_ESP32C6 && ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL(5, 4, 0)) || CONFIG_IDF_TARGET_ESP32C61
+-    if (CONFIG_WIFI_BAND_MODE == WIFI_BAND_MODE_2G_ONLY && CONFIG_WIFI_2G_BANDWIDTHS == WIFI_BW_HT20) {
+-        ESP_ERROR_CHECK(esp_wifi_set_channel(CONFIG_LESS_INTERFERENCE_CHANNEL, WIFI_SECOND_CHAN_NONE));
+-    } else {
+-        ESP_ERROR_CHECK(esp_wifi_set_channel(CONFIG_LESS_INTERFERENCE_CHANNEL, WIFI_SECOND_CHAN_BELOW));
+-    }
+-#else
+-    if (CONFIG_WIFI_BANDWIDTH == WIFI_BW_HT20) {
+-        ESP_ERROR_CHECK(esp_wifi_set_channel(CONFIG_LESS_INTERFERENCE_CHANNEL, WIFI_SECOND_CHAN_NONE));
+-    } else {
+-        ESP_ERROR_CHECK(esp_wifi_set_channel(CONFIG_LESS_INTERFERENCE_CHANNEL, WIFI_SECOND_CHAN_BELOW));
+-    }
+-#endif
+-    ESP_ERROR_CHECK(esp_wifi_set_mac(WIFI_IF_STA, CONFIG_CSI_SEND_MAC));
++    ESP_ERROR_CHECK(esp_wifi_connect());
++
++    xEventGroupWaitBits(s_wifi_event_group, WIFI_CONNECTED_BIT,
++                        pdFALSE, pdTRUE, portMAX_DELAY);
+ }
+ 
+ static void wifi_esp_now_init(esp_now_peer_info_t peer)
+@@ -154,17 +234,53 @@ void app_main()
+         .peer_addr = {0xff, 0xff, 0xff, 0xff, 0xff, 0xff},
+     };
+     wifi_esp_now_init(peer);
++    door_sensor_init();
+ 
+     ESP_LOGI(TAG, "================ CSI SEND ================");
+     ESP_LOGI(TAG, "wifi_channel: %d, send_frequency: %d, mac: " MACSTR,
+              CONFIG_LESS_INTERFERENCE_CHANNEL, CONFIG_SEND_FREQUENCY, MAC2STR(CONFIG_CSI_SEND_MAC));
+ 
+-    for (uint32_t count = 0; ; ++count) {
+-        esp_err_t ret = esp_now_send(peer.peer_addr, (const uint8_t *)&count, sizeof(count));
+-        if (ret != ESP_OK) {
+-            ESP_LOGW(TAG, "free_heap: %ld <%s> ESP-NOW send error", esp_get_free_heap_size(), esp_err_to_name(ret));
++uint8_t stable_door_raw = gpio_get_level(DOOR_SENSOR_GPIO);
++uint8_t candidate_door_raw = stable_door_raw;
++uint8_t candidate_count = 0;
++
++ESP_LOGI(TAG, "door_gpio: %d, initial_door_raw: %u",
++         DOOR_SENSOR_GPIO, stable_door_raw);
++
++for (uint32_t count = 0; ; ++count) {
++    uint8_t current_door_raw = gpio_get_level(DOOR_SENSOR_GPIO);
++
++    if (current_door_raw == candidate_door_raw) {
++        if (candidate_count < DOOR_DEBOUNCE_SAMPLES) {
++            candidate_count++;
+         }
++    } else {
++        candidate_door_raw = current_door_raw;
++        candidate_count = 1;
++    }
+ 
+-        usleep(1000 * 1000 / CONFIG_SEND_FREQUENCY);
++    if (candidate_count >= DOOR_DEBOUNCE_SAMPLES &&
++        stable_door_raw != candidate_door_raw) {
++        stable_door_raw = candidate_door_raw;
++        ESP_LOGI(TAG, "door_raw: %u", stable_door_raw);
+     }
++
++    csi_sender_payload_t payload = {
++        .sequence = count,
++        .door_raw = stable_door_raw,
++    };
++
++    esp_err_t ret = esp_now_send(
++        peer.peer_addr,
++        (const uint8_t *)&payload,
++        sizeof(payload)
++    );
++
++    if (ret != ESP_OK) {
++        ESP_LOGW(TAG, "free_heap: %ld <%s> ESP-NOW send error",
++                 esp_get_free_heap_size(), esp_err_to_name(ret));
++    }
++
++    usleep(1000 * 1000 / CONFIG_SEND_FREQUENCY);
++}
+ }
+diff --git a/examples/get-started/csi_recv/main/Kconfig.projbuild b/examples/get-started/csi_recv/main/Kconfig.projbuild
+new file mode 100644
+index 0000000..4daf4a4
+--- /dev/null
++++ b/examples/get-started/csi_recv/main/Kconfig.projbuild
+@@ -0,0 +1,16 @@
++menu "NULBOM CSI Wi-Fi"
++
++    config CSI_WIFI_SSID
++        string "2.4 GHz Wi-Fi SSID"
++        default ""
++        help
++            SSID of the dedicated 2.4 GHz access point.
++
++    config CSI_WIFI_PASSWORD
++        string "WPA2-PSK password"
++        default ""
++        help
++            WPA2-PSK for the dedicated access point. This value is stored only
++            in the local sdkconfig file, which must not be committed.
++
++endmenu
+diff --git a/examples/get-started/csi_send/main/Kconfig.projbuild b/examples/get-started/csi_send/main/Kconfig.projbuild
+new file mode 100644
+index 0000000..4daf4a4
+--- /dev/null
++++ b/examples/get-started/csi_send/main/Kconfig.projbuild
+@@ -0,0 +1,16 @@
++menu "NULBOM CSI Wi-Fi"
++
++    config CSI_WIFI_SSID
++        string "2.4 GHz Wi-Fi SSID"
++        default ""
++        help
++            SSID of the dedicated 2.4 GHz access point.
++
++    config CSI_WIFI_PASSWORD
++        string "WPA2-PSK password"
++        default ""
++        help
++            WPA2-PSK for the dedicated access point. This value is stored only
++            in the local sdkconfig file, which must not be committed.
++
++endmenu

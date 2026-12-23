@@ -241,7 +241,29 @@ class DashboardTests(unittest.TestCase):
         self.assertEqual(recent[0]["title"], "물 마시기를 안내했어요.")
         self.assertEqual(recent[0]["detail"], "정수기 사용이 확인됐어요.")
         self.assertEqual(recent[1]["title"], "주방에서 식사를 안내했어요.")
-        self.assertEqual(recent[1]["detail"], "식사 행동이 확인됐어요.")
+        self.assertEqual(recent[1]["detail"], "식사 준비 행동이 확인됐어요.")
+
+    def test_refrigerator_response_uses_appliance_location_mapping(self):
+        snapshot = base_snapshot()
+        snapshot["behavior"] = []
+        snapshot["reporting"] = [
+            care_row(CARE_ONE, "care_guidance_sent_event", "2026-09-23T08:00:30+09:00", "식사"),
+            care_row(
+                CARE_ONE,
+                "care_response_confirmed_event",
+                "2026-09-23T08:02:00+09:00",
+                "식사",
+                response_type="APPLIANCE",
+                response_id="fridge-close-1",
+            ),
+        ]
+
+        recent = self.build(snapshot)["recent_care"]
+
+        self.assertEqual(len(recent), 1)
+        self.assertEqual(recent[0]["title"], "주방에서 식사를 안내했어요.")
+        self.assertEqual(recent[0]["detail"], "식사 준비 행동이 확인됐어요.")
+        self.assertEqual(recent[0]["response_source_type"], "APPLIANCE")
 
     def test_meal_emergency_uses_two_real_playback_times_in_chronological_order(self):
         care_id = "88888888-8888-4888-8888-888888888888"

@@ -1,0 +1,9 @@
+{"at":0.0,"type":"DOOR_RAW","raw":0}
+{"at":1.0,"type":"DOOR_RAW","raw":1}
+{"at":1.5,"type":"TICK"}
+{"at":2.0,"type":"BEHAVIOR","state":"NO_MOVEMENT","confidence":0.96}
+{"at":11.5,"type":"TICK"}
+{"at":12.0,"type":"GUIDANCE_PLAYED"}
+{"at":13.0,"type":"DOOR_RAW","raw":0}
+{"at":13.5,"type":"TICK"}
+{"at":14.0,"type":"BEHAVIOR","state":"ACTIVE","confidence":0.91}

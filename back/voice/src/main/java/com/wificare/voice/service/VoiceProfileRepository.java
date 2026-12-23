@@ -113,6 +113,7 @@ public class VoiceProfileRepository {
         String sql = "SELECT " + JSON_VOICE_COLUMNS + " FROM public.voice_profile profile "
                 + "CROSS JOIN LATERAL jsonb_array_elements(profile.voice_profiles) entry "
                 + "WHERE profile.resident_thinq_id = ? "
+                + "AND NULLIF(BTRIM(entry->>'voice_id'), '') IS NOT NULL "
                 + "AND COALESCE((entry->>'requires_verification')::boolean, true) = false "
                 + "AND COALESCE((entry->>'deleting')::boolean, false) = false "
                 + "ORDER BY (entry->>'created_at')::timestamptz DESC, entry->>'voice_id' LIMIT 1";
